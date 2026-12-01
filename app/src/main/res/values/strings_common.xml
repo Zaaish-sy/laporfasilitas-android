@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_show">Tampilkan</string>
+    <string name="action_hide">Sembunyikan</string>
+    <string name="action_retry">Coba lagi</string>
+
+    <string name="error_unauthenticated">Sesi Anda berakhir. Silakan masuk lagi.</string>
+    <string name="error_invalid_credentials">Email atau password salah.</string>
+    <string name="error_forbidden">Anda tidak berhak melakukan tindakan ini.</string>
+    <string name="error_not_found">Data tidak ditemukan.</string>
+    <string name="error_validation">Data yang dimasukkan tidak valid. Periksa kembali isian Anda.</string>
+    <string name="error_conflict">Data sudah berubah. Muat ulang lalu coba lagi.</string>
+    <string name="error_rate_limited">Terlalu banyak percobaan. Coba lagi beberapa saat lagi.</string>
+    <string name="error_rate_limited_wait">Terlalu banyak percobaan. Coba lagi dalam %1$d detik.</string>
+    <string name="error_payload_too_large">Foto terlalu besar untuk diunggah.</string>
+    <string name="error_server">Server sedang bermasalah. Coba lagi nanti.</string>
+    <string name="error_network">Tidak ada koneksi. Periksa jaringan Anda lalu coba lagi.</string>
+    <string name="error_invalid_image">Foto tidak bisa dibaca atau terlalu besar.</string>
+    <string name="error_unknown">Terjadi kesalahan. Coba lagi.</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="login_title">Masuk</string>
+    <string name="login_subtitle">Laporkan kerusakan fasilitas umum di sekitar Anda.</string>
+    <string name="label_email">Email</string>
+    <string name="label_password">Password</string>
+    <string name="action_login">Masuk</string>
+    <string name="action_logout">Keluar</string>
+
+    <string name="home_signed_in_as">Masuk sebagai</string>
+    <string name="home_roles">Peran: %1$s</string>
+</resources>

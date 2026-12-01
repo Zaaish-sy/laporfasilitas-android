@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reports_title">Laporan</string>
+    <string name="reports_empty">Belum ada laporan yang terbit.</string>
+    <string name="action_refresh">Muat ulang</string>
+    <string name="action_allow_location">Izinkan lokasi</string>
+
+    <string name="reports_fallback_permission">Izin lokasi belum diberikan, jadi yang tampil adalah semua laporan yang terbit.</string>
+    <string name="reports_fallback_location">Lokasi Anda belum bisa dibaca. Pastikan GPS aktif. Untuk sementara yang tampil adalah semua laporan yang terbit.</string>
+    <string name="reports_fallback_nothing_nearby">Tidak ada laporan dalam radius %1$d km dari Anda, jadi yang tampil adalah semua laporan yang terbit.</string>
+
+    <string name="resolution_not_started">Belum dimulai</string>
+    <string name="resolution_awaiting_action">Menunggu tindakan</string>
+    <string name="resolution_in_progress">Sedang ditangani</string>
+    <string name="resolution_awaiting_confirmation">Menunggu konfirmasi</string>
+    <string name="resolution_resolved">Selesai</string>
+    <string name="resolution_reopened">Dibuka kembali</string>
+
+    <string name="distance_meters">%1$d m</string>
+    <string name="distance_kilometers">%1$.1f km</string>
+</resources>

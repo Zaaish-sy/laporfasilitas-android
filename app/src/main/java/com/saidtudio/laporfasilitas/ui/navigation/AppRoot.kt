@@ -1,0 +1,78 @@
+package com.saidtudio.laporfasilitas.ui.navigation
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
+import com.saidtudio.laporfasilitas.AppContainer
+import com.saidtudio.laporfasilitas.ui.auth.LoginRoute
+import com.saidtudio.laporfasilitas.ui.auth.LoginViewModel
+import com.saidtudio.laporfasilitas.ui.report.ReportListRoute
+import com.saidtudio.laporfasilitas.ui.report.ReportListViewModel
+import kotlinx.coroutines.launch
+
+/**
+ * Picks the signed-out or signed-in screens from the stored token. Logging in, logging out, and the
+ * server revoking the token all change that token, so none of them needs to navigate by hand.
+ */
+@Composable
+fun AppRoot(container: AppContainer, modifier: Modifier = Modifier) {
+    val isLoggedIn: Boolean? by container.authRepository.isLoggedIn
+        .collectAsStateWithLifecycle(initialValue = null)
+
+    when (isLoggedIn) {
+        null -> Unit // The token is still being read from storage.
+        false -> AuthNavigation(container, modifier)
+        true -> MainNavigation(container, modifier)
+    }
+}
+
+@Composable
+private fun AuthNavigation(container: AppContainer, modifier: Modifier) {
+    val backStack = rememberNavBackStack(AuthScreen.Login)
+    NavDisplay(
+        backStack = backStack,
+        modifier = modifier,
+        entryDecorators = listOf(
+            rememberSaveableStateHolderNavEntryDecorator(),
+            rememberViewModelStoreNavEntryDecorator(),
+        ),
+        entryProvider = entryProvider {
+            entry<AuthScreen.Login> {
+                LoginRoute(viewModel(factory = LoginViewModel.factory(container.authRepository)))
+            }
+        },
+    )
+}
+
+@Composable
+private fun MainNavigation(container: AppContainer, modifier: Modifier) {
+    val backStack = rememberNavBackStack(MainScreen.ReportList)
+    // logout() clears the token as its last step, so leaving this composition afterwards is harmless.
+    val scope = rememberCoroutineScope()
+    NavDisplay(
+        backStack = backStack,
+        modifier = modifier,
+        entryDecorators = listOf(
+            rememberSaveableStateHolderNavEntryDecorator(),
+            rememberViewModelStoreNavEntryDecorator(),
+        ),
+        entryProvider = entryProvider {
+            entry<MainScreen.ReportList> {
+                ReportListRoute(
+                    viewModel = viewModel(
+                        factory = ReportListViewModel.factory(container.reportFeed, container.locationSource),
+                    ),
+                    onLogout = { scope.launch { container.authRepository.logout() } },
+                )
+            }
+        },
+    )
+}

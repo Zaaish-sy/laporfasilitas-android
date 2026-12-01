@@ -1,0 +1,14 @@
+package com.saidtudio.laporfasilitas.ui.theme
+
+import androidx.compose.ui.unit.dp
+
+/** Single source for the spacing and size values used across screens. */
+object Dimens {
+    val ScreenPadding = 24.dp
+    val FieldSpacing = 12.dp
+    val SectionSpacing = 24.dp
+    val CardPadding = 16.dp
+    val TextSpacing = 4.dp
+    val ProgressSize = 20.dp
+    val ProgressStroke = 2.dp
+}

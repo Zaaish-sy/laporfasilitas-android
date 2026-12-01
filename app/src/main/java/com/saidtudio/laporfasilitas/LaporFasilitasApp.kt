@@ -1,0 +1,16 @@
+package com.saidtudio.laporfasilitas
+
+import android.app.Application
+import android.content.pm.ApplicationInfo
+
+class LaporFasilitasApp : Application() {
+
+    lateinit var container: AppContainer
+        private set
+
+    override fun onCreate() {
+        super.onCreate()
+        val isDebug = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        container = AppContainer(this, isDebug)
+    }
+}
