@@ -4,6 +4,7 @@ import com.saidtudio.laporfasilitas.data.model.CreateReportRequest
 import com.saidtudio.laporfasilitas.data.model.Location
 import com.saidtudio.laporfasilitas.data.model.LoginRequest
 import com.saidtudio.laporfasilitas.data.model.ReportImageInput
+import java.net.InetAddress
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.ExperimentalSerializationApi
@@ -29,12 +30,17 @@ import retrofit2.converter.kotlinx.serialization.asConverterFactory
 class ApiContractTest {
 
     private lateinit var server: MockWebServer
+
+    // An address literal, so no test depends on a name lookup that can answer differently
+    // from one machine or network to the next.
+    private val loopback: InetAddress = InetAddress.getByAddress(byteArrayOf(127, 0, 0, 1))
+    private val apiHost: String = loopback.hostAddress
     private val tokens = FakeTokens("secret-token")
     private val caller = ApiCaller(json)
 
     @Before
     fun setUp() {
-        server = MockWebServer().apply { start() }
+        server = MockWebServer().apply { start(loopback, 0) }
     }
 
     @After
@@ -189,7 +195,7 @@ class ApiContractTest {
     fun `a revoked token ends the session but a failed login does not`() = runBlocking<Unit> {
         val expired = AtomicInteger()
         val client = OkHttpClient.Builder()
-            .addInterceptor(AuthInterceptor(tokens, server.hostName))
+            .addInterceptor(AuthInterceptor(tokens, apiHost))
             .authenticator(SessionAuthenticator(tokens) { expired.incrementAndGet() })
             .build()
         val api = apiWith(client)
@@ -206,11 +212,11 @@ class ApiContractTest {
     }
 
     private fun authClient() = OkHttpClient.Builder()
-        .addInterceptor(AuthInterceptor(tokens, server.hostName))
+        .addInterceptor(AuthInterceptor(tokens, apiHost))
         .build()
 
     private fun apiWith(client: OkHttpClient): LaporFasilitasApi = Retrofit.Builder()
-        .baseUrl(server.url("/api/v1/"))
+        .baseUrl("http://$apiHost:${server.port}/api/v1/")
         .client(client)
         .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
         .build()
