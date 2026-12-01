@@ -14,6 +14,8 @@ import androidx.navigation3.ui.NavDisplay
 import com.saidtudio.laporfasilitas.AppContainer
 import com.saidtudio.laporfasilitas.ui.auth.LoginRoute
 import com.saidtudio.laporfasilitas.ui.auth.LoginViewModel
+import com.saidtudio.laporfasilitas.ui.auth.RegisterRoute
+import com.saidtudio.laporfasilitas.ui.auth.RegisterViewModel
 import com.saidtudio.laporfasilitas.ui.report.ReportListRoute
 import com.saidtudio.laporfasilitas.ui.report.ReportListViewModel
 import kotlinx.coroutines.launch
@@ -46,7 +48,16 @@ private fun AuthNavigation(container: AppContainer, modifier: Modifier) {
         ),
         entryProvider = entryProvider {
             entry<AuthScreen.Login> {
-                LoginRoute(viewModel(factory = LoginViewModel.factory(container.authRepository)))
+                LoginRoute(
+                    viewModel = viewModel(factory = LoginViewModel.factory(container.authRepository)),
+                    onNavigateToRegister = { backStack.add(AuthScreen.Register) },
+                )
+            }
+            entry<AuthScreen.Register> {
+                RegisterRoute(
+                    viewModel = viewModel(factory = RegisterViewModel.factory(container.authRepository)),
+                    onNavigateToLogin = { backStack.removeLastOrNull() },
+                )
             }
         },
     )

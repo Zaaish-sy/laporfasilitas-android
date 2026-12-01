@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="register_title">Daftar</string>
+    <string name="register_subtitle">Buat akun untuk mulai melaporkan kerusakan fasilitas umum.</string>
+    <string name="label_name">Nama</string>
+    <string name="label_password_confirmation">Konfirmasi password</string>
+    <string name="action_register">Daftar</string>
+    <string name="register_have_account">Sudah punya akun? Masuk</string>
+    <string name="login_no_account">Belum punya akun? Daftar</string>
+
+    <string name="field_name_required">Nama wajib diisi.</string>
+    <string name="field_name_too_long">Nama maksimal %1$d karakter.</string>
+    <string name="field_name_rejected">Nama tidak valid.</string>
+    <string name="field_email_required">Email wajib diisi.</string>
+    <string name="field_email_rejected">Email tidak valid atau sudah terdaftar.</string>
+    <string name="field_password_too_short">Password minimal %1$d karakter.</string>
+    <string name="field_password_rejected">Password tidak memenuhi syarat.</string>
+    <string name="field_passwords_differ">Konfirmasi password tidak sama.</string>
+</resources>

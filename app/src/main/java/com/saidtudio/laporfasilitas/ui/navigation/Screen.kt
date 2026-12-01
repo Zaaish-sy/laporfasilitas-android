@@ -8,6 +8,9 @@ import kotlinx.serialization.Serializable
 sealed interface AuthScreen : NavKey {
     @Serializable
     data object Login : AuthScreen
+
+    @Serializable
+    data object Register : AuthScreen
 }
 
 /** Screens reachable while signed in. */
