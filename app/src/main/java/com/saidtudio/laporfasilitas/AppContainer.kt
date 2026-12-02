@@ -6,6 +6,7 @@ import com.saidtudio.laporfasilitas.data.api.ApiConfig
 import com.saidtudio.laporfasilitas.data.api.AuthInterceptor
 import com.saidtudio.laporfasilitas.data.api.LaporFasilitasApi
 import com.saidtudio.laporfasilitas.data.api.SessionAuthenticator
+import com.saidtudio.laporfasilitas.data.image.CameraPhotoStore
 import com.saidtudio.laporfasilitas.data.image.ImageCompressor
 import com.saidtudio.laporfasilitas.data.location.FusedLocationSource
 import com.saidtudio.laporfasilitas.data.location.LocationSource
@@ -75,6 +76,8 @@ class AppContainer(context: Context, isDebug: Boolean) {
     val reportFeed: ReportFeed by lazy { RepositoryReportFeed(reportRepository) }
 
     val locationSource: LocationSource by lazy { FusedLocationSource(appContext) }
+
+    val cameraPhotoStore by lazy { CameraPhotoStore(appContext) }
 
     // Never log bodies: they contain passwords and tokens.
     private fun loggingInterceptor() = HttpLoggingInterceptor().apply {

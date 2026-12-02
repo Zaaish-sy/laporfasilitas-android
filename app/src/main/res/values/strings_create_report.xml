@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_create_report">Buat laporan</string>
+    <string name="action_close">Tutup</string>
+    <string name="action_back_to_list">Kembali ke daftar</string>
+    <string name="action_submit_report">Kirim laporan</string>
+
+    <string name="create_title">Buat laporan</string>
+    <string name="create_category">Kategori</string>
+    <string name="label_title">Judul</string>
+    <string name="label_description">Deskripsi</string>
+    <string name="label_address">Alamat atau patokan (opsional)</string>
+
+    <string name="create_photos">Foto (%1$d dari %2$d)</string>
+    <string name="action_take_photo">Ambil foto</string>
+    <string name="action_pick_photo">Pilih dari galeri</string>
+    <string name="action_remove_photo">Hapus</string>
+    <string name="photo_content_description">Foto laporan %1$d</string>
+    <string name="photo_primary">Foto utama</string>
+    <string name="create_photo_limit_notice">Maksimal %1$d foto. Foto selebihnya tidak ditambahkan.</string>
+
+    <string name="create_location">Lokasi</string>
+    <string name="location_loading">Mencari lokasi Anda...</string>
+    <string name="location_found">Lokasi terdeteksi: %1$.5f, %2$.5f</string>
+    <string name="location_unavailable">Lokasi belum terbaca. Pastikan GPS aktif lalu coba lagi.</string>
+    <string name="location_permission_denied">Izin lokasi dibutuhkan untuk menandai letak kerusakan.</string>
+    <string name="action_retry_location">Cari lokasi lagi</string>
+
+    <string name="field_category_required">Pilih kategori.</string>
+    <string name="field_title_required">Judul wajib diisi.</string>
+    <string name="field_title_too_long">Judul maksimal %1$d karakter.</string>
+    <string name="field_description_required">Deskripsi wajib diisi.</string>
+    <string name="field_description_too_long">Deskripsi maksimal %1$d karakter.</string>
+    <string name="field_address_too_long">Alamat maksimal %1$d karakter.</string>
+    <string name="field_photo_required">Tambahkan minimal 1 foto.</string>
+    <string name="field_location_required">Lokasi belum tersedia.</string>
+
+    <string name="create_success_title">Laporan terkirim</string>
+    <string name="create_success_message">Laporan Anda menunggu tinjauan admin. Setelah disetujui, laporan akan tampil di daftar.</string>
+</resources>

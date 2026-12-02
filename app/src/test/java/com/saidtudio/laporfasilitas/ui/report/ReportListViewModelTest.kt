@@ -3,6 +3,7 @@ package com.saidtudio.laporfasilitas.ui.report
 import com.saidtudio.laporfasilitas.data.api.ApiError
 import com.saidtudio.laporfasilitas.data.api.ApiResult
 import com.saidtudio.laporfasilitas.data.location.Coordinates
+import com.saidtudio.laporfasilitas.data.location.LocationAccuracy
 import com.saidtudio.laporfasilitas.data.location.LocationConfig
 import com.saidtudio.laporfasilitas.data.location.LocationSource
 import com.saidtudio.laporfasilitas.data.model.Location
@@ -126,7 +127,7 @@ class ReportListViewModelTest {
         var calls = 0
             private set
 
-        override suspend fun currentLocation(): Coordinates? {
+        override suspend fun currentLocation(accuracy: LocationAccuracy): Coordinates? {
             calls++
             return position
         }

@@ -18,4 +18,7 @@ sealed interface AuthScreen : NavKey {
 sealed interface MainScreen : NavKey {
     @Serializable
     data object ReportList : MainScreen
+
+    @Serializable
+    data object CreateReport : MainScreen
 }

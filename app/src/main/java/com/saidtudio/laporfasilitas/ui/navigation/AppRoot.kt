@@ -16,6 +16,8 @@ import com.saidtudio.laporfasilitas.ui.auth.LoginRoute
 import com.saidtudio.laporfasilitas.ui.auth.LoginViewModel
 import com.saidtudio.laporfasilitas.ui.auth.RegisterRoute
 import com.saidtudio.laporfasilitas.ui.auth.RegisterViewModel
+import com.saidtudio.laporfasilitas.ui.report.CreateReportRoute
+import com.saidtudio.laporfasilitas.ui.report.CreateReportViewModel
 import com.saidtudio.laporfasilitas.ui.report.ReportListRoute
 import com.saidtudio.laporfasilitas.ui.report.ReportListViewModel
 import kotlinx.coroutines.launch
@@ -81,7 +83,20 @@ private fun MainNavigation(container: AppContainer, modifier: Modifier) {
                     viewModel = viewModel(
                         factory = ReportListViewModel.factory(container.reportFeed, container.locationSource),
                     ),
+                    onCreateReport = { backStack.add(MainScreen.CreateReport) },
                     onLogout = { scope.launch { container.authRepository.logout() } },
+                )
+            }
+            entry<MainScreen.CreateReport> {
+                CreateReportRoute(
+                    viewModel = viewModel(
+                        factory = CreateReportViewModel.factory(
+                            container.reportRepository,
+                            container.locationSource,
+                            container.cameraPhotoStore,
+                        ),
+                    ),
+                    onClose = { backStack.removeLastOrNull() },
                 )
             }
         },

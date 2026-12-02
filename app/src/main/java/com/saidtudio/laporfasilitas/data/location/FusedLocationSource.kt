@@ -16,12 +16,11 @@ class FusedLocationSource(context: Context) : LocationSource {
     private val client = LocationServices.getFusedLocationProviderClient(context)
 
     @SuppressLint("MissingPermission")
-    override suspend fun currentLocation(): Coordinates? {
+    override suspend fun currentLocation(accuracy: LocationAccuracy): Coordinates? {
         val cancellation = CancellationTokenSource()
         val location: Location? = try {
             withTimeoutOrNull(LocationConfig.LOCATION_TIMEOUT_MS) {
-                client.getCurrentLocation(Priority.PRIORITY_BALANCED_POWER_ACCURACY, cancellation.token)
-                    .await(cancellation)
+                client.getCurrentLocation(accuracy.priority(), cancellation.token).await(cancellation)
             }
         } catch (ignored: SecurityException) {
             null
@@ -29,5 +28,10 @@ class FusedLocationSource(context: Context) : LocationSource {
             null
         }
         return location?.let { Coordinates(it.latitude, it.longitude) }
+    }
+
+    private fun LocationAccuracy.priority(): Int = when (this) {
+        LocationAccuracy.BALANCED -> Priority.PRIORITY_BALANCED_POWER_ACCURACY
+        LocationAccuracy.HIGH -> Priority.PRIORITY_HIGH_ACCURACY
     }
 }

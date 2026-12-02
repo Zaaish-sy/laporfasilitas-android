@@ -1,8 +1,7 @@
 package com.saidtudio.laporfasilitas.ui.report
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -14,6 +13,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -23,43 +23,35 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.saidtudio.laporfasilitas.R
 import com.saidtudio.laporfasilitas.data.location.LocationConfig
 import com.saidtudio.laporfasilitas.data.model.Report
-import com.saidtudio.laporfasilitas.ui.common.LOCATION_PERMISSIONS
 import com.saidtudio.laporfasilitas.ui.common.asMessage
-import com.saidtudio.laporfasilitas.ui.common.hasLocationPermission
+import com.saidtudio.laporfasilitas.ui.common.rememberLocationAccess
 import com.saidtudio.laporfasilitas.ui.theme.Dimens
 
 @Composable
 fun ReportListRoute(
     viewModel: ReportListViewModel,
+    onCreateReport: () -> Unit,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val context = LocalContext.current
     val state by viewModel.state.collectAsStateWithLifecycle()
-
-    val permissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions(),
-    ) { grants -> viewModel.load(locationGranted = grants.values.any { it }) }
+    val locationAccess = rememberLocationAccess { granted -> viewModel.load(locationGranted = granted) }
 
     LaunchedEffect(Unit) {
         if (!viewModel.claimInitialLoad()) return@LaunchedEffect
-        if (context.hasLocationPermission()) {
-            viewModel.load(locationGranted = true)
-        } else {
-            permissionLauncher.launch(LOCATION_PERMISSIONS)
-        }
+        if (locationAccess.isGranted) viewModel.load(locationGranted = true) else locationAccess.request()
     }
 
     ReportListScreen(
         state = state,
-        onRefresh = { viewModel.load(locationGranted = context.hasLocationPermission()) },
-        onAllowLocation = { permissionLauncher.launch(LOCATION_PERMISSIONS) },
+        onRefresh = { viewModel.load(locationGranted = locationAccess.isGranted) },
+        onAllowLocation = locationAccess::request,
+        onCreateReport = onCreateReport,
         onLogout = onLogout,
         modifier = modifier,
     )
@@ -70,19 +62,30 @@ fun ReportListScreen(
     state: ReportListUiState,
     onRefresh: () -> Unit,
     onAllowLocation: () -> Unit,
+    onCreateReport: () -> Unit,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val error = state.error
-    Column(modifier = modifier.fillMaxSize()) {
-        Header(isLoading = state.isLoading, onRefresh = onRefresh, onLogout = onLogout)
-        when {
-            state.isLoading -> CenteredContent { CircularProgressIndicator() }
-            error != null -> CenteredContent {
-                Text(text = error.asMessage(), color = MaterialTheme.colorScheme.error)
-                OutlinedButton(onClick = onRefresh) { Text(stringResource(R.string.action_retry)) }
+    Box(modifier = modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            Header(isLoading = state.isLoading, onRefresh = onRefresh, onLogout = onLogout)
+            when {
+                state.isLoading -> CenteredContent { CircularProgressIndicator() }
+                error != null -> CenteredContent {
+                    Text(text = error.asMessage(), color = MaterialTheme.colorScheme.error)
+                    OutlinedButton(onClick = onRefresh) { Text(stringResource(R.string.action_retry)) }
+                }
+                else -> ReportList(state = state, onAllowLocation = onAllowLocation)
             }
-            else -> ReportList(state = state, onAllowLocation = onAllowLocation)
+        }
+        ExtendedFloatingActionButton(
+            onClick = onCreateReport,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(Dimens.ScreenPadding),
+        ) {
+            Text(stringResource(R.string.action_create_report))
         }
     }
 }
@@ -122,7 +125,12 @@ private fun CenteredContent(content: @Composable () -> Unit) {
 private fun ReportList(state: ReportListUiState, onAllowLocation: () -> Unit) {
     val fallback = state.fallback
     LazyColumn(
-        contentPadding = PaddingValues(Dimens.ScreenPadding),
+        contentPadding = PaddingValues(
+            start = Dimens.ScreenPadding,
+            top = Dimens.ScreenPadding,
+            end = Dimens.ScreenPadding,
+            bottom = Dimens.ScreenPadding + Dimens.FabClearance,
+        ),
         verticalArrangement = Arrangement.spacedBy(Dimens.FieldSpacing),
     ) {
         if (fallback != null) {
