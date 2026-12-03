@@ -21,4 +21,7 @@ sealed interface MainScreen : NavKey {
 
     @Serializable
     data object CreateReport : MainScreen
+
+    @Serializable
+    data object MyReports : MainScreen
 }

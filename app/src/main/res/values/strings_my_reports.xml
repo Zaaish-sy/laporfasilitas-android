@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="my_reports_title">Laporan saya</string>
+    <string name="my_reports_empty">Anda belum membuat laporan.</string>
+    <string name="my_reports_submitted_on">Dikirim %1$s</string>
+
+    <string name="stage_pending_review">Menunggu tinjauan admin</string>
+    <string name="stage_needs_revision">Perlu revisi</string>
+    <string name="stage_needs_revision_hint">Admin meminta perbaikan. Pengajuan ulang belum tersedia di aplikasi.</string>
+    <string name="stage_rejected">Ditolak</string>
+    <string name="stage_published_with_resolution">Terbit: %1$s</string>
+    <string name="stage_hidden">Disembunyikan</string>
+    <string name="stage_archived">Diarsipkan</string>
+    <string name="stage_unknown">Status tidak dikenal</string>
+</resources>

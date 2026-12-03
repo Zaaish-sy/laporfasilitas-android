@@ -36,6 +36,7 @@ import com.saidtudio.laporfasilitas.ui.theme.Dimens
 fun ReportListRoute(
     viewModel: ReportListViewModel,
     onCreateReport: () -> Unit,
+    onOpenMyReports: () -> Unit,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -52,6 +53,7 @@ fun ReportListRoute(
         onRefresh = { viewModel.load(locationGranted = locationAccess.isGranted) },
         onAllowLocation = locationAccess::request,
         onCreateReport = onCreateReport,
+        onOpenMyReports = onOpenMyReports,
         onLogout = onLogout,
         modifier = modifier,
     )
@@ -63,6 +65,7 @@ fun ReportListScreen(
     onRefresh: () -> Unit,
     onAllowLocation: () -> Unit,
     onCreateReport: () -> Unit,
+    onOpenMyReports: () -> Unit,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -70,6 +73,14 @@ fun ReportListScreen(
     Box(modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
             Header(isLoading = state.isLoading, onRefresh = onRefresh, onLogout = onLogout)
+            OutlinedButton(
+                onClick = onOpenMyReports,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = Dimens.ScreenPadding),
+            ) {
+                Text(stringResource(R.string.my_reports_title))
+            }
             when {
                 state.isLoading -> CenteredContent { CircularProgressIndicator() }
                 error != null -> CenteredContent {

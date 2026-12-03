@@ -12,8 +12,10 @@ import com.saidtudio.laporfasilitas.data.location.FusedLocationSource
 import com.saidtudio.laporfasilitas.data.location.LocationSource
 import com.saidtudio.laporfasilitas.data.repository.AuthRepository
 import com.saidtudio.laporfasilitas.data.repository.MediaRepository
+import com.saidtudio.laporfasilitas.data.repository.MyReportsSource
 import com.saidtudio.laporfasilitas.data.repository.ReportFeed
 import com.saidtudio.laporfasilitas.data.repository.ReportRepository
+import com.saidtudio.laporfasilitas.data.repository.RepositoryMyReportsSource
 import com.saidtudio.laporfasilitas.data.repository.RepositoryReportFeed
 import com.saidtudio.laporfasilitas.data.token.TokenStore
 import java.util.concurrent.TimeUnit
@@ -74,6 +76,8 @@ class AppContainer(context: Context, isDebug: Boolean) {
     val reportRepository by lazy { ReportRepository(api, caller, mediaRepository) }
 
     val reportFeed: ReportFeed by lazy { RepositoryReportFeed(reportRepository) }
+
+    val myReportsSource: MyReportsSource by lazy { RepositoryMyReportsSource(reportRepository) }
 
     val locationSource: LocationSource by lazy { FusedLocationSource(appContext) }
 
