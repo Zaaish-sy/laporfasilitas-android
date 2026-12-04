@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="detail_title">Detail laporan</string>
+    <string name="detail_description">Deskripsi</string>
+    <string name="detail_location">Lokasi</string>
+    <string name="detail_history">Riwayat status</string>
+    <string name="report_thumbnail_description">Foto laporan: %1$s</string>
+
+    <string name="history_empty">Belum ada riwayat.</string>
+    <string name="history_transition">%1$s: %2$s ke %3$s</string>
+    <string name="history_initial">%1$s: %2$s</string>
+    <string name="history_reason">Alasan: %1$s</string>
+    <string name="history_by">%1$s oleh %2$s</string>
+
+    <string name="status_type_moderation">Tinjauan</string>
+    <string name="status_type_publication">Penayangan</string>
+    <string name="status_type_resolution">Penanganan</string>
+
+    <string name="moderation_pending_review">Menunggu tinjauan</string>
+    <string name="moderation_needs_revision">Perlu revisi</string>
+    <string name="moderation_approved">Disetujui</string>
+    <string name="moderation_rejected">Ditolak</string>
+
+    <string name="publication_unpublished">Belum terbit</string>
+    <string name="publication_published">Terbit</string>
+    <string name="publication_hidden">Disembunyikan</string>
+    <string name="publication_archived">Diarsipkan</string>
+</resources>

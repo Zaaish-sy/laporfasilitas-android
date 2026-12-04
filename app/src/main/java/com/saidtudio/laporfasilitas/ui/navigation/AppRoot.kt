@@ -20,6 +20,8 @@ import com.saidtudio.laporfasilitas.ui.report.CreateReportRoute
 import com.saidtudio.laporfasilitas.ui.report.CreateReportViewModel
 import com.saidtudio.laporfasilitas.ui.report.MyReportsRoute
 import com.saidtudio.laporfasilitas.ui.report.MyReportsViewModel
+import com.saidtudio.laporfasilitas.ui.report.ReportDetailRoute
+import com.saidtudio.laporfasilitas.ui.report.ReportDetailViewModel
 import com.saidtudio.laporfasilitas.ui.report.ReportListRoute
 import com.saidtudio.laporfasilitas.ui.report.ReportListViewModel
 import kotlinx.coroutines.launch
@@ -87,6 +89,7 @@ private fun MainNavigation(container: AppContainer, modifier: Modifier) {
                     ),
                     onCreateReport = { backStack.add(MainScreen.CreateReport) },
                     onOpenMyReports = { backStack.add(MainScreen.MyReports) },
+                    onOpenReport = { id -> backStack.add(MainScreen.ReportDetail(id)) },
                     onLogout = { scope.launch { container.authRepository.logout() } },
                 )
             }
@@ -105,6 +108,13 @@ private fun MainNavigation(container: AppContainer, modifier: Modifier) {
             entry<MainScreen.MyReports> {
                 MyReportsRoute(
                     viewModel = viewModel(factory = MyReportsViewModel.factory(container.myReportsSource)),
+                    onOpenReport = { id -> backStack.add(MainScreen.ReportDetail(id)) },
+                    onClose = { backStack.removeLastOrNull() },
+                )
+            }
+            entry<MainScreen.ReportDetail> { key ->
+                ReportDetailRoute(
+                    viewModel = viewModel(factory = ReportDetailViewModel.factory(key.reportId, container.reportDetailSource)),
                     onClose = { backStack.removeLastOrNull() },
                 )
             }

@@ -28,6 +28,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.saidtudio.laporfasilitas.R
 import com.saidtudio.laporfasilitas.data.location.LocationConfig
 import com.saidtudio.laporfasilitas.data.model.Report
+import com.saidtudio.laporfasilitas.ui.common.CenteredContent
+import com.saidtudio.laporfasilitas.ui.common.ScreenHeader
 import com.saidtudio.laporfasilitas.ui.common.asMessage
 import com.saidtudio.laporfasilitas.ui.common.rememberLocationAccess
 import com.saidtudio.laporfasilitas.ui.theme.Dimens
@@ -37,6 +39,7 @@ fun ReportListRoute(
     viewModel: ReportListViewModel,
     onCreateReport: () -> Unit,
     onOpenMyReports: () -> Unit,
+    onOpenReport: (String) -> Unit,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -54,6 +57,7 @@ fun ReportListRoute(
         onAllowLocation = locationAccess::request,
         onCreateReport = onCreateReport,
         onOpenMyReports = onOpenMyReports,
+        onOpenReport = onOpenReport,
         onLogout = onLogout,
         modifier = modifier,
     )
@@ -66,6 +70,7 @@ fun ReportListScreen(
     onAllowLocation: () -> Unit,
     onCreateReport: () -> Unit,
     onOpenMyReports: () -> Unit,
+    onOpenReport: (String) -> Unit,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -87,7 +92,7 @@ fun ReportListScreen(
                     Text(text = error.asMessage(), color = MaterialTheme.colorScheme.error)
                     OutlinedButton(onClick = onRefresh) { Text(stringResource(R.string.action_retry)) }
                 }
-                else -> ReportList(state = state, onAllowLocation = onAllowLocation)
+                else -> ReportList(state = state, onAllowLocation = onAllowLocation, onOpenReport = onOpenReport)
             }
         }
         ExtendedFloatingActionButton(
@@ -103,37 +108,14 @@ fun ReportListScreen(
 
 @Composable
 private fun Header(isLoading: Boolean, onRefresh: () -> Unit, onLogout: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = Dimens.ScreenPadding),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = stringResource(R.string.reports_title),
-            style = MaterialTheme.typography.headlineSmall,
-            modifier = Modifier.weight(1f),
-        )
+    ScreenHeader(title = stringResource(R.string.reports_title)) {
         TextButton(onClick = onRefresh, enabled = !isLoading) { Text(stringResource(R.string.action_refresh)) }
         TextButton(onClick = onLogout) { Text(stringResource(R.string.action_logout)) }
     }
 }
 
 @Composable
-private fun CenteredContent(content: @Composable () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(Dimens.ScreenPadding),
-        verticalArrangement = Arrangement.spacedBy(Dimens.FieldSpacing, alignment = Alignment.CenterVertically),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        content()
-    }
-}
-
-@Composable
-private fun ReportList(state: ReportListUiState, onAllowLocation: () -> Unit) {
+private fun ReportList(state: ReportListUiState, onAllowLocation: () -> Unit, onOpenReport: (String) -> Unit) {
     val fallback = state.fallback
     LazyColumn(
         contentPadding = PaddingValues(
@@ -150,7 +132,9 @@ private fun ReportList(state: ReportListUiState, onAllowLocation: () -> Unit) {
         if (state.reports.isEmpty()) {
             item { Text(text = stringResource(R.string.reports_empty)) }
         } else {
-            items(items = state.reports, key = { it.id }) { report -> ReportCard(report) }
+            items(items = state.reports, key = { it.id }) { report ->
+                ReportCard(report = report, onClick = { onOpenReport(report.id) })
+            }
         }
     }
 }
@@ -184,25 +168,31 @@ private fun FallbackReason.message(): String = when (this) {
 }
 
 @Composable
-private fun ReportCard(report: Report) {
+private fun ReportCard(report: Report, onClick: () -> Unit) {
     val distance = report.distanceM
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(
+    Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+        Row(
             modifier = Modifier.padding(Dimens.CardPadding),
-            verticalArrangement = Arrangement.spacedBy(Dimens.TextSpacing),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.FieldSpacing),
         ) {
-            Text(text = report.title, style = MaterialTheme.typography.titleMedium)
-            report.category?.let { category ->
-                Text(
-                    text = category.name,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(Dimens.FieldSpacing)) {
-                Text(text = resolutionStatusLabel(report.resolutionStatus), style = MaterialTheme.typography.labelLarge)
-                if (distance != null) {
-                    Text(text = formatDistance(distance), style = MaterialTheme.typography.labelLarge)
+            ReportThumbnail(report)
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(Dimens.TextSpacing),
+            ) {
+                Text(text = report.title, style = MaterialTheme.typography.titleMedium)
+                report.category?.let { category ->
+                    Text(
+                        text = category.name,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(Dimens.FieldSpacing)) {
+                    Text(text = resolutionStatusLabel(report.resolutionStatus), style = MaterialTheme.typography.labelLarge)
+                    if (distance != null) {
+                        Text(text = formatDistance(distance), style = MaterialTheme.typography.labelLarge)
+                    }
                 }
             }
         }

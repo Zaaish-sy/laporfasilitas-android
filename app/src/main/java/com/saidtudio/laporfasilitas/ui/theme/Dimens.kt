@@ -10,6 +10,9 @@ object Dimens {
     val CardPadding = 16.dp
     val TextSpacing = 4.dp
     val PhotoThumbnail = 96.dp
+    val CardThumbnail = 72.dp
+    val DetailPhotoWidth = 280.dp
+    val DetailPhotoHeight = 210.dp
     val FabClearance = 88.dp
     val ProgressSize = 20.dp
     val ProgressStroke = 2.dp
