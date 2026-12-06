@@ -19,6 +19,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
@@ -27,7 +28,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.saidtudio.laporfasilitas.R
 import com.saidtudio.laporfasilitas.data.model.Report
-import com.saidtudio.laporfasilitas.data.model.StatusEvent
 import com.saidtudio.laporfasilitas.ui.common.CenteredContent
 import com.saidtudio.laporfasilitas.ui.common.ErrorText
 import com.saidtudio.laporfasilitas.ui.common.ScreenHeader
@@ -146,44 +146,60 @@ private fun LocationText(report: Report) {
 @Composable
 private fun HistorySection(state: ReportDetailUiState, onRetry: () -> Unit) {
     val historyError = state.historyError
+    val entries = remember(state.history) { historyEntries(state.history) }
     when {
         historyError != null -> {
             ErrorText(historyError.asMessage())
             OutlinedButton(onClick = onRetry) { Text(stringResource(R.string.action_retry)) }
         }
-        state.history.isEmpty() -> Text(text = stringResource(R.string.history_empty))
+        entries.isEmpty() -> Text(text = stringResource(R.string.history_empty))
         else -> Column(verticalArrangement = Arrangement.spacedBy(Dimens.FieldSpacing)) {
-            state.history.forEachIndexed { index, event ->
+            entries.forEachIndexed { index, entry ->
                 if (index > 0) HorizontalDivider()
-                HistoryEvent(event)
+                when (entry) {
+                    is HistoryEntry.Submitted -> SubmittedEntry(entry)
+                    is HistoryEntry.Change -> ChangeEntry(entry)
+                }
             }
         }
     }
 }
 
 @Composable
-private fun HistoryEvent(event: StatusEvent) {
-    val type = statusTypeLabel(event.statusType)
-    val newStatus = statusLabel(event.statusType, event.newStatus)
-    val oldStatus = event.oldStatus?.let { statusLabel(event.statusType, it) }
+private fun SubmittedEntry(entry: HistoryEntry.Submitted) {
+    Column(verticalArrangement = Arrangement.spacedBy(Dimens.TextSpacing)) {
+        Text(text = stringResource(R.string.history_submitted), style = MaterialTheme.typography.titleSmall)
+        Byline(createdAt = entry.createdAt, actorName = entry.actor?.name)
+    }
+}
+
+@Composable
+private fun ChangeEntry(entry: HistoryEntry.Change) {
+    val event = entry.event
     Column(verticalArrangement = Arrangement.spacedBy(Dimens.TextSpacing)) {
         Text(
-            text = if (oldStatus != null) {
-                stringResource(R.string.history_transition, type, oldStatus, newStatus)
-            } else {
-                stringResource(R.string.history_initial, type, newStatus)
-            },
+            text = stringResource(
+                R.string.history_transition,
+                statusTypeLabel(event.statusType),
+                statusLabel(event.statusType, entry.oldStatus),
+                statusLabel(event.statusType, event.newStatus),
+            ),
             style = MaterialTheme.typography.titleSmall,
         )
         event.reason?.takeIf { it.isNotBlank() }?.let { reason ->
             Text(text = stringResource(R.string.history_reason, reason), style = MaterialTheme.typography.bodyMedium)
         }
-        val byline = event.actor?.let { stringResource(R.string.history_by, isoDate(event.createdAt), it.name) }
-            ?: isoDate(event.createdAt)
-        Text(
-            text = byline,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Byline(createdAt = event.createdAt, actorName = event.actor?.name)
     }
+}
+
+/** The date, and who did it when the server told us. */
+@Composable
+private fun Byline(createdAt: String, actorName: String?) {
+    val date = isoDate(createdAt)
+    Text(
+        text = if (actorName != null) stringResource(R.string.history_by, date, actorName) else date,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }

@@ -8,7 +8,7 @@
 
     <string name="history_empty">Belum ada riwayat.</string>
     <string name="history_transition">%1$s: %2$s ke %3$s</string>
-    <string name="history_initial">%1$s: %2$s</string>
+    <string name="history_submitted">Laporan dikirim</string>
     <string name="history_reason">Alasan: %1$s</string>
     <string name="history_by">%1$s oleh %2$s</string>
 
