@@ -26,6 +26,9 @@ sealed interface MainScreen : NavKey {
     data object MyReports : MainScreen
 
     @Serializable
+    data object ReportMap : MainScreen
+
+    @Serializable
     data class ReportDetail(val reportId: String) : MainScreen
 
     @Serializable

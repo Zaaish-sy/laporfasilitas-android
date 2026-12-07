@@ -19,6 +19,8 @@ import com.saidtudio.laporfasilitas.ui.auth.LoginRoute
 import com.saidtudio.laporfasilitas.ui.auth.LoginViewModel
 import com.saidtudio.laporfasilitas.ui.auth.RegisterRoute
 import com.saidtudio.laporfasilitas.ui.auth.RegisterViewModel
+import com.saidtudio.laporfasilitas.ui.map.MapRoute
+import com.saidtudio.laporfasilitas.ui.map.MapViewModel
 import com.saidtudio.laporfasilitas.ui.report.CreateReportRoute
 import com.saidtudio.laporfasilitas.ui.report.CreateReportViewModel
 import com.saidtudio.laporfasilitas.ui.report.MyReportsRoute
@@ -96,8 +98,16 @@ private fun MainNavigation(container: AppContainer, modifier: Modifier) {
                     ),
                     onCreateReport = { backStack.add(MainScreen.CreateReport) },
                     onOpenMyReports = { backStack.add(MainScreen.MyReports) },
+                    onOpenMap = { backStack.add(MainScreen.ReportMap) },
                     onOpenReport = { id -> backStack.add(MainScreen.ReportDetail(id)) },
                     onLogout = { scope.launch { container.authRepository.logout() } },
+                )
+            }
+            entry<MainScreen.ReportMap> {
+                MapRoute(
+                    viewModel = viewModel(factory = MapViewModel.factory(container.reportFeed, container.locationSource)),
+                    onOpenReport = { id -> backStack.add(MainScreen.ReportDetail(id)) },
+                    onClose = { backStack.removeLastOrNull() },
                 )
             }
             entry<MainScreen.CreateReport> {

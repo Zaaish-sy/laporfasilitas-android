@@ -39,6 +39,7 @@ fun ReportListRoute(
     viewModel: ReportListViewModel,
     onCreateReport: () -> Unit,
     onOpenMyReports: () -> Unit,
+    onOpenMap: () -> Unit,
     onOpenReport: (String) -> Unit,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
@@ -57,6 +58,7 @@ fun ReportListRoute(
         onAllowLocation = locationAccess::request,
         onCreateReport = onCreateReport,
         onOpenMyReports = onOpenMyReports,
+        onOpenMap = onOpenMap,
         onOpenReport = onOpenReport,
         onLogout = onLogout,
         modifier = modifier,
@@ -70,6 +72,7 @@ fun ReportListScreen(
     onAllowLocation: () -> Unit,
     onCreateReport: () -> Unit,
     onOpenMyReports: () -> Unit,
+    onOpenMap: () -> Unit,
     onOpenReport: (String) -> Unit,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
@@ -78,13 +81,18 @@ fun ReportListScreen(
     Box(modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
             Header(isLoading = state.isLoading, onRefresh = onRefresh, onLogout = onLogout)
-            OutlinedButton(
-                onClick = onOpenMyReports,
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = Dimens.ScreenPadding),
+                horizontalArrangement = Arrangement.spacedBy(Dimens.FieldSpacing),
             ) {
-                Text(stringResource(R.string.my_reports_title))
+                OutlinedButton(onClick = onOpenMyReports, modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.my_reports_title))
+                }
+                OutlinedButton(onClick = onOpenMap, modifier = Modifier.weight(1f)) {
+                    Text(stringResource(R.string.map_title))
+                }
             }
             when {
                 state.isLoading -> CenteredContent { CircularProgressIndicator() }
