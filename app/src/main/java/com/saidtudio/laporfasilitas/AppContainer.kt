@@ -19,6 +19,8 @@ import com.saidtudio.laporfasilitas.data.repository.ReportRepository
 import com.saidtudio.laporfasilitas.data.repository.RepositoryMyReportsSource
 import com.saidtudio.laporfasilitas.data.repository.RepositoryReportDetailSource
 import com.saidtudio.laporfasilitas.data.repository.RepositoryReportFeed
+import com.saidtudio.laporfasilitas.data.repository.RepositoryResubmitSource
+import com.saidtudio.laporfasilitas.data.repository.ResubmitSource
 import com.saidtudio.laporfasilitas.data.token.TokenStore
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -82,6 +84,8 @@ class AppContainer(context: Context, isDebug: Boolean) {
     val myReportsSource: MyReportsSource by lazy { RepositoryMyReportsSource(reportRepository) }
 
     val reportDetailSource: ReportDetailSource by lazy { RepositoryReportDetailSource(reportRepository) }
+
+    val resubmitSource: ResubmitSource by lazy { RepositoryResubmitSource(reportRepository) }
 
     val locationSource: LocationSource by lazy { FusedLocationSource(appContext) }
 

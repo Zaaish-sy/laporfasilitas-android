@@ -2,7 +2,10 @@ package com.saidtudio.laporfasilitas.ui.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -24,6 +27,8 @@ import com.saidtudio.laporfasilitas.ui.report.ReportDetailRoute
 import com.saidtudio.laporfasilitas.ui.report.ReportDetailViewModel
 import com.saidtudio.laporfasilitas.ui.report.ReportListRoute
 import com.saidtudio.laporfasilitas.ui.report.ReportListViewModel
+import com.saidtudio.laporfasilitas.ui.report.ResubmitReportRoute
+import com.saidtudio.laporfasilitas.ui.report.ResubmitReportViewModel
 import kotlinx.coroutines.launch
 
 /**
@@ -74,6 +79,8 @@ private fun MainNavigation(container: AppContainer, modifier: Modifier) {
     val backStack = rememberNavBackStack(MainScreen.ReportList)
     // logout() clears the token as its last step, so leaving this composition afterwards is harmless.
     val scope = rememberCoroutineScope()
+    // Moves on when a report is resubmitted, so the screens behind the form load it again.
+    var reportRefresh by remember { mutableIntStateOf(0) }
     NavDisplay(
         backStack = backStack,
         modifier = modifier,
@@ -110,12 +117,28 @@ private fun MainNavigation(container: AppContainer, modifier: Modifier) {
                     viewModel = viewModel(factory = MyReportsViewModel.factory(container.myReportsSource)),
                     onOpenReport = { id -> backStack.add(MainScreen.ReportDetail(id)) },
                     onClose = { backStack.removeLastOrNull() },
+                    refreshKey = reportRefresh,
                 )
             }
             entry<MainScreen.ReportDetail> { key ->
                 ReportDetailRoute(
                     viewModel = viewModel(factory = ReportDetailViewModel.factory(key.reportId, container.reportDetailSource)),
                     onClose = { backStack.removeLastOrNull() },
+                    onResubmit = { backStack.add(MainScreen.ResubmitReport(key.reportId)) },
+                    refreshKey = reportRefresh,
+                )
+            }
+            entry<MainScreen.ResubmitReport> { key ->
+                ResubmitReportRoute(
+                    viewModel = viewModel(
+                        factory = ResubmitReportViewModel.factory(
+                            key.reportId,
+                            container.resubmitSource,
+                            container.cameraPhotoStore,
+                        ),
+                    ),
+                    onClose = { backStack.removeLastOrNull() },
+                    onSubmitted = { reportRefresh++ },
                 )
             }
         },

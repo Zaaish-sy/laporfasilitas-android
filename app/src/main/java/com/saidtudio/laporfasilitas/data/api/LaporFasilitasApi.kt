@@ -11,6 +11,7 @@ import com.saidtudio.laporfasilitas.data.model.MessageResponse
 import com.saidtudio.laporfasilitas.data.model.Page
 import com.saidtudio.laporfasilitas.data.model.RegisterRequest
 import com.saidtudio.laporfasilitas.data.model.Report
+import com.saidtudio.laporfasilitas.data.model.ResubmitReportRequest
 import com.saidtudio.laporfasilitas.data.model.StatusEvent
 import com.saidtudio.laporfasilitas.data.model.UpdateProfileRequest
 import com.saidtudio.laporfasilitas.data.model.User
@@ -80,6 +81,13 @@ interface LaporFasilitasApi {
 
     @GET("reports/{id}/status-history")
     suspend fun statusHistory(@Path("id") id: String): Envelope<List<StatusEvent>>
+
+    @POST("me/reports/{id}/resubmissions")
+    suspend fun resubmitReport(
+        @Path("id") id: String,
+        @Header(ApiConfig.HEADER_IDEMPOTENCY_KEY) idempotencyKey: String,
+        @Body body: ResubmitReportRequest,
+    ): Envelope<Report>
 
     @GET("me/reports")
     suspend fun myReports(

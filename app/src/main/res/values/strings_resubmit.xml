@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="resubmit_title">Revisi laporan</string>
+    <string name="resubmit_admin_note">Catatan dari admin</string>
+    <string name="resubmit_admin_note_missing">Admin tidak menuliskan catatan.</string>
+    <string name="resubmit_intro">Perbaiki laporan sesuai catatan di atas, lalu ajukan ulang agar ditinjau kembali.</string>
+    <string name="resubmit_existing_photos_note">Foto yang sudah ada tidak bisa dihapus. Anda hanya dapat menambah foto.</string>
+    <string name="resubmit_new_photos">Foto tambahan</string>
+    <string name="resubmit_location_unchanged">Titik lokasi laporan tidak berubah. Anda hanya dapat memperbaiki alamat atau patokannya.</string>
+    <string name="label_resubmit_note">Catatan untuk admin (opsional)</string>
+
+    <string name="action_revise_report">Revisi laporan</string>
+    <string name="action_resubmit">Ajukan ulang</string>
+    <string name="action_reload">Muat ulang</string>
+    <string name="action_back_to_report">Kembali ke laporan</string>
+
+    <string name="field_note_too_long">Catatan maksimal %1$d karakter.</string>
+    <string name="field_too_many_photos">Satu laporan paling banyak %1$d foto.</string>
+
+    <string name="resubmit_conflict">Laporan ini sudah berubah di server. Muat ulang untuk melihat keadaan terbarunya. Perubahan yang belum diajukan akan hilang.</string>
+    <string name="resubmit_not_available">Laporan ini sedang tidak menunggu revisi.</string>
+    <string name="resubmit_success_title">Laporan diajukan ulang</string>
+    <string name="resubmit_success_message">Laporan Anda kembali menunggu tinjauan admin.</string>
+</resources>

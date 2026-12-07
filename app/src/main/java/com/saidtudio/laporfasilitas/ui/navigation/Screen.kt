@@ -27,4 +27,7 @@ sealed interface MainScreen : NavKey {
 
     @Serializable
     data class ReportDetail(val reportId: String) : MainScreen
+
+    @Serializable
+    data class ResubmitReport(val reportId: String) : MainScreen
 }

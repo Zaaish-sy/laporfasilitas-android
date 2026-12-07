@@ -34,9 +34,11 @@ fun MyReportsRoute(
     onOpenReport: (String) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    refreshKey: Int = 0,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    LaunchedEffect(Unit) { if (viewModel.claimInitialLoad()) viewModel.load() }
+    // Loads on first entry, and again when a report was changed elsewhere (refreshKey moved on).
+    LaunchedEffect(refreshKey) { if (viewModel.claimInitialLoad() || refreshKey > 0) viewModel.load() }
     MyReportsScreen(
         state = state,
         onRefresh = viewModel::load,
