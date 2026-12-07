@@ -1,5 +1,6 @@
 package com.saidtudio.laporfasilitas.ui.map
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
@@ -25,7 +27,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.saidtudio.laporfasilitas.R
 import com.saidtudio.laporfasilitas.data.model.Report
@@ -35,6 +39,9 @@ import com.saidtudio.laporfasilitas.ui.common.rememberLocationAccess
 import com.saidtudio.laporfasilitas.ui.report.ReportThumbnail
 import com.saidtudio.laporfasilitas.ui.report.resolutionStatusLabel
 import com.saidtudio.laporfasilitas.ui.theme.Dimens
+
+/** Wide enough to read on a phone held upright, narrow enough to leave the map visible when it is turned. */
+private val SummaryMaxWidth = 420.dp
 
 @Composable
 fun MapRoute(
@@ -84,19 +91,25 @@ fun MapScreen(
     val palette = MapPalette(
         marker = colors.primary.toArgb(),
         selected = colors.tertiary.toArgb(),
-        user = colors.secondary.toArgb(),
+        user = MapConfig.USER_DOT_COLOR,
         outline = colors.surface.toArgb(),
     )
     val error = state.error
     val selected = state.selected
+    val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     Column(modifier = modifier.fillMaxSize()) {
         ScreenHeader(title = stringResource(R.string.map_title)) {
             TextButton(onClick = onRefresh, enabled = !state.isLoading) { Text(stringResource(R.string.action_refresh)) }
             TextButton(onClick = onClose) { Text(stringResource(R.string.action_close)) }
         }
-        CategoryFilters(state = state, onSelect = onSelectCategory)
-        StatusFilters(state = state, onSelect = onSelectStatus)
+        if (landscape) {
+            // Turned sideways there is little height left, so both filters share one row.
+            AllFilters(state = state, onSelectCategory = onSelectCategory, onSelectStatus = onSelectStatus)
+        } else {
+            CategoryFilters(state = state, onSelect = onSelectCategory)
+            StatusFilters(state = state, onSelect = onSelectStatus)
+        }
         if (canAllowLocation) {
             TextButton(
                 onClick = onAllowLocation,
@@ -138,10 +151,48 @@ fun MapScreen(
                     onOpen = { onOpenReport(selected.id) },
                     onDismiss = onClearSelection,
                     modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(Dimens.FieldSpacing),
+                        .align(Alignment.BottomStart)
+                        .padding(Dimens.FieldSpacing)
+                        .widthIn(max = SummaryMaxWidth),
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun AllFilters(state: MapUiState, onSelectCategory: (String?) -> Unit, onSelectStatus: (String?) -> Unit) {
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = Dimens.ScreenPadding),
+        horizontalArrangement = Arrangement.spacedBy(Dimens.TextSpacing * 2),
+    ) {
+        item(key = "category-all") {
+            FilterChip(
+                selected = state.categoryId == null,
+                onClick = { onSelectCategory(null) },
+                label = { Text(stringResource(R.string.map_filter_all_categories)) },
+            )
+        }
+        items(items = state.categories, key = { "category-${it.id}" }) { category ->
+            FilterChip(
+                selected = state.categoryId == category.id,
+                onClick = { onSelectCategory(category.id) },
+                label = { Text(category.name) },
+            )
+        }
+        item(key = "status-all") {
+            FilterChip(
+                selected = state.resolutionStatus == null,
+                onClick = { onSelectStatus(null) },
+                label = { Text(stringResource(R.string.map_filter_all_statuses)) },
+            )
+        }
+        items(items = state.statuses, key = { "status-$it" }) { status ->
+            FilterChip(
+                selected = state.resolutionStatus == status,
+                onClick = { onSelectStatus(status) },
+                label = { Text(resolutionStatusLabel(status)) },
+            )
         }
     }
 }

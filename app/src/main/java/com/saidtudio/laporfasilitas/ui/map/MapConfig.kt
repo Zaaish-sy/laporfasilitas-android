@@ -16,6 +16,9 @@ object MapConfig {
     const val MARKER_RADIUS = 8f
     const val SELECTED_RADIUS = 13f
     const val USER_RADIUS = 7f
+
+    /** The usual blue of a "my location" dot, fixed so it never looks like a report marker. */
+    const val USER_DOT_COLOR = 0xFF1A73E8.toInt()
     const val MARKER_STROKE_WIDTH = 2f
 
     /** A tap this close to a marker (in dp) counts as a tap on that marker. */
