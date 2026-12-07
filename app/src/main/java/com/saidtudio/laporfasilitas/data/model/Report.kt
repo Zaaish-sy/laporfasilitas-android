@@ -85,6 +85,24 @@ data class CreatedReport(
 )
 
 @Serializable
+data class ResubmitImageInput(val mediaFileId: String)
+
+/**
+ * The author's answer to a "needs revision" decision. Only what changed is sent: a field left
+ * null is not in the JSON at all, and the server then keeps its current value.
+ */
+@Serializable
+data class ResubmitReportRequest(
+    val expectedVersion: Long,
+    val note: String? = null,
+    val categoryId: String? = null,
+    val title: String? = null,
+    val description: String? = null,
+    val location: Location? = null,
+    val images: List<ResubmitImageInput>? = null,
+)
+
+@Serializable
 data class Actor(val id: String, val name: String)
 
 /** [reason] and [actor] are only sent to the owner, admins and volunteers. */

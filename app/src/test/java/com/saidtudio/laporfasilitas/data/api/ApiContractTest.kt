@@ -4,6 +4,8 @@ import com.saidtudio.laporfasilitas.data.model.CreateReportRequest
 import com.saidtudio.laporfasilitas.data.model.Location
 import com.saidtudio.laporfasilitas.data.model.LoginRequest
 import com.saidtudio.laporfasilitas.data.model.ReportImageInput
+import com.saidtudio.laporfasilitas.data.model.ResubmitImageInput
+import com.saidtudio.laporfasilitas.data.model.ResubmitReportRequest
 import java.net.InetAddress
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.runBlocking
@@ -107,6 +109,49 @@ class ApiContractTest {
         assertTrue(body.contains(""""category_id":"c1""""))
         assertTrue(body.contains(""""is_primary":true"""))
         assertTrue("a null address must not be sent", !body.contains("address"))
+    }
+
+    @Test
+    fun `resubmitting posts to the author path with the key and only what changed`() = runBlocking<Unit> {
+        server.enqueue(
+            ok(
+                """{"data":{"id":"r1","title":"Uji 1","description":"d","location":{"latitude":-0.5,"longitude":117.1},
+                "moderation_status":"pending_review","publication_status":"unpublished","version":3,
+                "resolution_status":"not_started","created_at":"2026-01-01T00:00:00Z"}}""",
+            ),
+        )
+        val request = ResubmitReportRequest(
+            expectedVersion = 2,
+            note = "Sudah diperbaiki.",
+            images = listOf(ResubmitImageInput("m2")),
+        )
+
+        val result = caller.call { apiWith(authClient()).resubmitReport("r1", "key-456", request).data }
+
+        val recorded = server.takeRequest()
+        val body = recorded.body.readUtf8()
+        assertEquals("POST", recorded.method)
+        assertEquals("/api/v1/me/reports/r1/resubmissions", recorded.path)
+        assertEquals("key-456", recorded.getHeader("Idempotency-Key"))
+        assertEquals("Bearer secret-token", recorded.getHeader("Authorization"))
+        assertTrue(body.contains(""""expected_version":2"""))
+        assertTrue(body.contains(""""note":"Sudah diperbaiki.""""))
+        assertTrue(body.contains(""""media_file_id":"m2""""))
+        assertTrue("unchanged fields must not be sent", !body.contains("title") && !body.contains("description"))
+        assertTrue("no location unless the address changed", !body.contains("location"))
+        assertTrue("no category unless it changed", !body.contains("category_id"))
+        assertEquals(3L, (result as ApiResult.Success).value.version)
+    }
+
+    @Test
+    fun `resubmitting a stale version keeps the conflict code`() = runBlocking<Unit> {
+        server.enqueue(error(409, """{"error":{"code":"VERSION_CONFLICT","message":"Report changed."}}"""))
+
+        val result = caller.call {
+            apiWith(authClient()).resubmitReport("r1", "key-789", ResubmitReportRequest(expectedVersion = 1)).data
+        }
+
+        assertEquals(ApiError.Conflict(ConflictCode.VERSION_CONFLICT), (result as ApiResult.Failure).error)
     }
 
     @Test

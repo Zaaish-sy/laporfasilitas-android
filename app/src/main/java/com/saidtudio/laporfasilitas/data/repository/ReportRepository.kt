@@ -10,6 +10,8 @@ import com.saidtudio.laporfasilitas.data.model.Location
 import com.saidtudio.laporfasilitas.data.model.Page
 import com.saidtudio.laporfasilitas.data.model.Report
 import com.saidtudio.laporfasilitas.data.model.ReportImageInput
+import com.saidtudio.laporfasilitas.data.model.ResubmitImageInput
+import com.saidtudio.laporfasilitas.data.model.ResubmitReportRequest
 import com.saidtudio.laporfasilitas.data.model.StatusEvent
 
 class ReportRepository(
@@ -73,5 +75,36 @@ class ReportRepository(
             },
         )
         return caller.call { api.createReport(submission.idempotencyKey, request).data }
+    }
+
+    /**
+     * Uploads the added photos that are not uploaded yet, then answers the revision request.
+     * Safe to call again with the same [submission] after any failure: the same Idempotency-Key
+     * is sent, so the server never moves the report twice.
+     */
+    suspend fun resubmit(submission: ResubmitSubmission): ApiResult<Report> {
+        val draft = submission.draft
+
+        for (uri in draft.newPhotos) {
+            if (uri in submission.uploadedMediaIds) continue
+            when (val upload = mediaRepository.upload(uri)) {
+                is ApiResult.Success -> submission.uploadedMediaIds[uri] = upload.value.mediaFileId
+                is ApiResult.Failure -> return upload
+            }
+        }
+
+        val changes = draft.changes
+        val request = ResubmitReportRequest(
+            expectedVersion = draft.expectedVersion,
+            note = changes.note,
+            categoryId = changes.categoryId,
+            title = changes.title,
+            description = changes.description,
+            location = changes.location,
+            images = draft.newPhotos
+                .map { ResubmitImageInput(submission.uploadedMediaIds.getValue(it)) }
+                .takeIf { it.isNotEmpty() },
+        )
+        return caller.call { api.resubmitReport(draft.reportId, submission.idempotencyKey, request).data }
     }
 }

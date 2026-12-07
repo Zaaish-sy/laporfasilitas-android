@@ -113,7 +113,7 @@ private fun CategorySection(state: CreateReportUiState, actions: CreateReportAct
 }
 
 @Composable
-private fun CategoryOption(category: Category, selected: Boolean, enabled: Boolean, onSelect: () -> Unit) {
+internal fun CategoryOption(category: Category, selected: Boolean, enabled: Boolean, onSelect: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()

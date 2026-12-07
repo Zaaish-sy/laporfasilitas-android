@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -27,6 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.saidtudio.laporfasilitas.R
+import com.saidtudio.laporfasilitas.data.model.ModerationStatus
 import com.saidtudio.laporfasilitas.data.model.Report
 import com.saidtudio.laporfasilitas.ui.common.CenteredContent
 import com.saidtudio.laporfasilitas.ui.common.ErrorText
@@ -40,10 +42,19 @@ fun ReportDetailRoute(
     viewModel: ReportDetailViewModel,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    onResubmit: () -> Unit = {},
+    refreshKey: Int = 0,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    LaunchedEffect(Unit) { if (viewModel.claimInitialLoad()) viewModel.load() }
-    ReportDetailScreen(state = state, onRetry = viewModel::load, onClose = onClose, modifier = modifier)
+    // Loads on first entry, and again when the report was changed elsewhere (refreshKey moved on).
+    LaunchedEffect(refreshKey) { if (viewModel.claimInitialLoad() || refreshKey > 0) viewModel.load() }
+    ReportDetailScreen(
+        state = state,
+        onRetry = viewModel::load,
+        onClose = onClose,
+        onResubmit = onResubmit,
+        modifier = modifier,
+    )
 }
 
 @Composable
@@ -52,6 +63,7 @@ fun ReportDetailScreen(
     onRetry: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    onResubmit: () -> Unit = {},
 ) {
     val report = state.report
     val error = state.error
@@ -65,13 +77,18 @@ fun ReportDetailScreen(
                 Text(text = error.asMessage(), color = MaterialTheme.colorScheme.error)
                 OutlinedButton(onClick = onRetry) { Text(stringResource(R.string.action_retry)) }
             }
-            report != null -> ReportDetailContent(report = report, state = state, onRetry = onRetry)
+            report != null -> ReportDetailContent(report = report, state = state, onRetry = onRetry, onResubmit = onResubmit)
         }
     }
 }
 
 @Composable
-private fun ReportDetailContent(report: Report, state: ReportDetailUiState, onRetry: () -> Unit) {
+private fun ReportDetailContent(
+    report: Report,
+    state: ReportDetailUiState,
+    onRetry: () -> Unit,
+    onResubmit: () -> Unit,
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -81,6 +98,12 @@ private fun ReportDetailContent(report: Report, state: ReportDetailUiState, onRe
     ) {
         if (report.images.isNotEmpty()) PhotoStrip(report)
         Summary(report)
+        // Only the author is sent the moderation status, so only the author ever sees this button.
+        if (report.moderationStatus == ModerationStatus.NEEDS_REVISION) {
+            Button(onClick = onResubmit, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.action_revise_report))
+            }
+        }
         Section(titleRes = R.string.detail_description) { Text(text = report.description) }
         Section(titleRes = R.string.detail_location) { LocationText(report) }
         Section(titleRes = R.string.detail_history) { HistorySection(state, onRetry) }
