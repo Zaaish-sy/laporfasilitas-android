@@ -9,6 +9,8 @@
     <string name="reports_fallback_location">Lokasi Anda belum bisa dibaca. Pastikan GPS aktif. Untuk sementara yang tampil adalah semua laporan yang terbit.</string>
     <string name="reports_fallback_nothing_nearby">Tidak ada laporan dalam radius %1$d km dari Anda, jadi yang tampil adalah semua laporan yang terbit.</string>
 
+    <string name="reports_nearby_notice">Menampilkan laporan dalam radius %1$d km dari Anda. Buka Peta untuk melihat semua laporan yang terbit.</string>
+
     <string name="resolution_not_started">Belum dimulai</string>
     <string name="resolution_awaiting_action">Menunggu tindakan</string>
     <string name="resolution_in_progress">Sedang ditangani</string>
