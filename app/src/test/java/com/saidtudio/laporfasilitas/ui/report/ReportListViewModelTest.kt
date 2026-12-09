@@ -99,6 +99,32 @@ class ReportListViewModelTest {
     }
 
     @Test
+    fun `a finished nearby result is flagged as a nearby list`() = runBlocking<Unit> {
+        val feed = FakeFeed(nearby = pageOf(nearbyReport), published = pageOf(publishedReport))
+
+        val state = ReportListViewModel(feed, FakeLocation(here)).resolve(locationGranted = true)
+
+        assertTrue(state.isNearbyList)
+    }
+
+    @Test
+    fun `a fallback list is not flagged as a nearby list`() = runBlocking<Unit> {
+        val feed = FakeFeed(nearby = pageOf(), published = pageOf(publishedReport))
+        val viewModel = ReportListViewModel(feed, FakeLocation(here))
+
+        assertFalse(viewModel.resolve(locationGranted = true).isNearbyList)
+        assertFalse(viewModel.resolve(locationGranted = false).isNearbyList)
+    }
+
+    @Test
+    fun `an error or a list still loading is not flagged as a nearby list`() = runBlocking<Unit> {
+        val failing = FakeFeed(nearby = ApiResult.Failure(ApiError.Network), published = pageOf(publishedReport))
+
+        assertFalse(ReportListViewModel(failing, FakeLocation(here)).resolve(locationGranted = true).isNearbyList)
+        assertFalse(ReportListUiState().isNearbyList)
+    }
+
+    @Test
     fun `the initial load is claimed only once`() {
         val viewModel = ReportListViewModel(FakeFeed(pageOf(), pageOf()), FakeLocation(here))
 

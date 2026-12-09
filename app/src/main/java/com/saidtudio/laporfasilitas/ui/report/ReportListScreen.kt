@@ -137,6 +137,9 @@ private fun ReportList(state: ReportListUiState, onAllowLocation: () -> Unit, on
         if (fallback != null) {
             item { FallbackBanner(reason = fallback, onAllowLocation = onAllowLocation) }
         }
+        if (state.isNearbyList) {
+            item { NearbyNotice() }
+        }
         if (state.reports.isEmpty()) {
             item { Text(text = stringResource(R.string.reports_empty)) }
         } else {
@@ -163,6 +166,19 @@ private fun FallbackBanner(reason: FallbackReason, onAllowLocation: () -> Unit) 
             }
         }
     }
+}
+
+/** Says the list is limited to the neighbourhood, and where to see everything. */
+@Composable
+private fun NearbyNotice() {
+    Text(
+        text = stringResource(
+            R.string.reports_nearby_notice,
+            LocationConfig.NEARBY_RADIUS_METERS / LocationConfig.METERS_PER_KILOMETER,
+        ),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 @Composable

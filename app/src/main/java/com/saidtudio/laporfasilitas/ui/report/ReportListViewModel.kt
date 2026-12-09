@@ -26,7 +26,14 @@ data class ReportListUiState(
     /** Null while the list is the nearby result. */
     val fallback: FallbackReason? = null,
     val error: ApiError? = null,
-)
+) {
+    /**
+     * True when the list is the nearby result: a finished load, no error, no fallback. The screen
+     * then says the list is limited by distance, so a report that is not shown is not a mystery.
+     */
+    val isNearbyList: Boolean
+        get() = !isLoading && error == null && fallback == null && reports.isNotEmpty()
+}
 
 class ReportListViewModel(
     private val feed: ReportFeed,
