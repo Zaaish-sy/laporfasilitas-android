@@ -19,7 +19,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -46,6 +45,7 @@ import com.saidtudio.laporfasilitas.ui.common.CenteredContent
 import com.saidtudio.laporfasilitas.ui.common.ErrorText
 import com.saidtudio.laporfasilitas.ui.common.LoadingButton
 import com.saidtudio.laporfasilitas.ui.common.ScreenHeader
+import com.saidtudio.laporfasilitas.ui.common.SecondaryButton
 import com.saidtudio.laporfasilitas.ui.common.SectionTitle
 import com.saidtudio.laporfasilitas.ui.common.asMessage
 import com.saidtudio.laporfasilitas.ui.theme.Dimens
@@ -133,7 +133,7 @@ fun ResubmitReportScreen(
             state.isLoading -> CenteredContent { CircularProgressIndicator() }
             loadError != null -> CenteredContent {
                 Text(text = loadError.asMessage(), color = MaterialTheme.colorScheme.error)
-                OutlinedButton(onClick = actions.onReload) { Text(stringResource(R.string.action_retry)) }
+                SecondaryButton(onClick = actions.onReload) { Text(stringResource(R.string.action_retry)) }
             }
             state.isSubmitted -> CenteredContent {
                 Text(text = stringResource(R.string.resubmit_success_title), style = MaterialTheme.typography.titleLarge)
@@ -300,10 +300,10 @@ private fun PhotoSection(report: Report, state: ResubmitUiState, actions: Resubm
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(Dimens.FieldSpacing)) {
-            OutlinedButton(onClick = actions.onTakePhoto, enabled = state.canAddPhoto) {
+            SecondaryButton(onClick = actions.onTakePhoto, enabled = state.canAddPhoto) {
                 Text(stringResource(R.string.action_take_photo))
             }
-            OutlinedButton(onClick = actions.onPickPhotos, enabled = state.canAddPhoto) {
+            SecondaryButton(onClick = actions.onPickPhotos, enabled = state.canAddPhoto) {
                 Text(stringResource(R.string.action_pick_photo))
             }
         }
@@ -340,7 +340,7 @@ private fun SubmitError(error: ApiError?, actions: ResubmitReportActions) {
         null -> Unit
         is ApiError.Conflict -> {
             ErrorText(stringResource(R.string.resubmit_conflict))
-            OutlinedButton(onClick = actions.onReload) { Text(stringResource(R.string.action_reload)) }
+            SecondaryButton(onClick = actions.onReload) { Text(stringResource(R.string.action_reload)) }
         }
         else -> ErrorText(error.asMessage())
     }
