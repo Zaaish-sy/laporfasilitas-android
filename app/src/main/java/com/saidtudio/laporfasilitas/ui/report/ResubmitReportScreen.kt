@@ -6,28 +6,21 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
@@ -47,6 +40,8 @@ import com.saidtudio.laporfasilitas.ui.common.LoadingButton
 import com.saidtudio.laporfasilitas.ui.common.ScreenHeader
 import com.saidtudio.laporfasilitas.ui.common.SecondaryButton
 import com.saidtudio.laporfasilitas.ui.common.SectionTitle
+import com.saidtudio.laporfasilitas.ui.common.StatusBadge
+import com.saidtudio.laporfasilitas.ui.common.StatusTone
 import com.saidtudio.laporfasilitas.ui.common.asMessage
 import com.saidtudio.laporfasilitas.ui.theme.Dimens
 
@@ -126,23 +121,22 @@ fun ResubmitReportScreen(
     val report = state.report
     val loadError = state.loadError
     Column(modifier = modifier.fillMaxSize()) {
-        ScreenHeader(title = stringResource(R.string.resubmit_title)) {
-            TextButton(onClick = actions.onClose) { Text(stringResource(R.string.action_close)) }
-        }
+        ScreenHeader(title = stringResource(R.string.resubmit_title), onBack = actions.onClose)
         when {
             state.isLoading -> CenteredContent { CircularProgressIndicator() }
             loadError != null -> CenteredContent {
                 Text(text = loadError.asMessage(), color = MaterialTheme.colorScheme.error)
                 SecondaryButton(onClick = actions.onReload) { Text(stringResource(R.string.action_retry)) }
             }
-            state.isSubmitted -> CenteredContent {
-                Text(text = stringResource(R.string.resubmit_success_title), style = MaterialTheme.typography.titleLarge)
-                Text(text = stringResource(R.string.resubmit_success_message))
-                TextButton(onClick = actions.onClose) { Text(stringResource(R.string.action_back_to_report)) }
-            }
+            state.isSubmitted -> SuccessContent(
+                title = stringResource(R.string.resubmit_success_title),
+                message = stringResource(R.string.resubmit_success_message),
+                buttonText = stringResource(R.string.action_back_to_report),
+                onClick = actions.onClose,
+            )
             report != null && !state.canResubmit -> CenteredContent {
                 Text(text = stringResource(R.string.resubmit_not_available))
-                TextButton(onClick = actions.onClose) { Text(stringResource(R.string.action_back_to_report)) }
+                SecondaryButton(onClick = actions.onClose) { Text(stringResource(R.string.action_back_to_report)) }
             }
             report != null -> ResubmitForm(report = report, state = state, actions = actions)
         }
@@ -151,89 +145,64 @@ fun ResubmitReportScreen(
 
 @Composable
 private fun ResubmitForm(report: Report, state: ResubmitUiState, actions: ResubmitReportActions) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .imePadding()
-            .verticalScroll(rememberScrollState())
-            .padding(Dimens.ScreenPadding),
-        verticalArrangement = Arrangement.spacedBy(Dimens.SectionSpacing),
+    FormLayout(
+        modifier = Modifier.fillMaxSize(),
+        bottomBar = {
+            SubmitError(state.error, actions)
+            LoadingButton(
+                text = stringResource(R.string.action_resubmit),
+                isLoading = state.isSubmitting,
+                onClick = actions.onSubmit,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        },
     ) {
         RevisionNote(state.revisionNote)
-        CategorySection(report, state, actions)
-
-        Column(verticalArrangement = Arrangement.spacedBy(Dimens.FieldSpacing)) {
-            AppTextField(
-                value = state.title,
-                onValueChange = actions.onTitleChange,
-                label = stringResource(R.string.label_title),
-                modifier = Modifier.fillMaxWidth(),
-                enabled = !state.isSubmitting,
-                errorText = state.fieldErrors[ResubmitField.TITLE]?.message(),
-                capitalization = KeyboardCapitalization.Sentences,
-            )
-            AppTextField(
-                value = state.description,
-                onValueChange = actions.onDescriptionChange,
-                label = stringResource(R.string.label_description),
-                modifier = Modifier.fillMaxWidth(),
-                enabled = !state.isSubmitting,
-                errorText = state.fieldErrors[ResubmitField.DESCRIPTION]?.message(),
-                capitalization = KeyboardCapitalization.Sentences,
-                singleLine = false,
-                minLines = DESCRIPTION_MIN_LINES,
-                imeAction = ImeAction.Default,
-            )
-        }
-
+        InformationSection(report, state, actions)
         PhotoSection(report, state, actions)
+        LocationSection(state, actions)
+        NoteSection(state, actions)
+    }
+}
 
-        Column(verticalArrangement = Arrangement.spacedBy(Dimens.FieldSpacing)) {
-            SectionTitle(stringResource(R.string.create_location))
-            Text(text = stringResource(R.string.resubmit_location_unchanged))
-            AppTextField(
-                value = state.address,
-                onValueChange = actions.onAddressChange,
-                label = stringResource(R.string.label_address),
-                modifier = Modifier.fillMaxWidth(),
-                enabled = !state.isSubmitting,
-                errorText = state.fieldErrors[ResubmitField.ADDRESS]?.message(),
-                capitalization = KeyboardCapitalization.Sentences,
-            )
-        }
-
-        AppTextField(
-            value = state.note,
-            onValueChange = actions.onNoteChange,
-            label = stringResource(R.string.label_resubmit_note),
-            modifier = Modifier.fillMaxWidth(),
-            enabled = !state.isSubmitting,
-            errorText = state.fieldErrors[ResubmitField.NOTE]?.message(),
-            capitalization = KeyboardCapitalization.Sentences,
-            singleLine = false,
-            minLines = NOTE_MIN_LINES,
-            imeAction = ImeAction.Default,
-        )
-
-        SubmitError(state.error, actions)
-        LoadingButton(
-            text = stringResource(R.string.action_resubmit),
-            isLoading = state.isSubmitting,
-            onClick = actions.onSubmit,
-            modifier = Modifier.fillMaxWidth(),
+/** What the admin asked for, first on the screen: it is the reason the form is open. */
+@Composable
+private fun RevisionNote(note: String?) {
+    FormSection(title = stringResource(R.string.resubmit_admin_note)) {
+        StatusBadge(text = stringResource(R.string.moderation_needs_revision), tone = StatusTone.Revision)
+        Text(text = note ?: stringResource(R.string.resubmit_admin_note_missing), style = MaterialTheme.typography.bodyLarge)
+        Text(
+            text = stringResource(R.string.resubmit_intro),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
 
 @Composable
-private fun RevisionNote(note: String?) {
-    Column(verticalArrangement = Arrangement.spacedBy(Dimens.TextSpacing)) {
-        SectionTitle(stringResource(R.string.resubmit_admin_note))
-        Text(text = note ?: stringResource(R.string.resubmit_admin_note_missing))
-        Text(
-            text = stringResource(R.string.resubmit_intro),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+private fun InformationSection(report: Report, state: ResubmitUiState, actions: ResubmitReportActions) {
+    FormSection(title = stringResource(R.string.create_information)) {
+        AppTextField(
+            value = state.title,
+            onValueChange = actions.onTitleChange,
+            label = stringResource(R.string.label_title),
+            modifier = Modifier.fillMaxWidth(),
+            enabled = !state.isSubmitting,
+            errorText = state.fieldErrors[ResubmitField.TITLE]?.message(),
+            capitalization = KeyboardCapitalization.Sentences,
+        )
+        CategorySection(report, state, actions)
+        AppTextField(
+            value = state.description,
+            onValueChange = actions.onDescriptionChange,
+            label = stringResource(R.string.label_description),
+            modifier = Modifier.fillMaxWidth(),
+            enabled = !state.isSubmitting,
+            errorText = state.fieldErrors[ResubmitField.DESCRIPTION]?.message(),
+            capitalization = KeyboardCapitalization.Sentences,
+            singleLine = false,
+            minLines = DESCRIPTION_MIN_LINES,
+            imeAction = ImeAction.Default,
         )
     }
 }
@@ -260,14 +229,13 @@ private fun CategorySection(report: Report, state: ResubmitUiState, actions: Res
 
 @Composable
 private fun PhotoSection(report: Report, state: ResubmitUiState, actions: ResubmitReportActions) {
-    Column(verticalArrangement = Arrangement.spacedBy(Dimens.FieldSpacing)) {
-        SectionTitle(
-            stringResource(
-                R.string.create_photos,
-                state.existingPhotoCount + state.newPhotos.size,
-                ApiConfig.MAX_PHOTOS_PER_REPORT,
-            ),
-        )
+    FormSection(
+        title = stringResource(
+            R.string.create_photos,
+            state.existingPhotoCount + state.newPhotos.size,
+            ApiConfig.MAX_PHOTOS_PER_REPORT,
+        ),
+    ) {
         LazyRow(horizontalArrangement = Arrangement.spacedBy(Dimens.FieldSpacing)) {
             items(items = report.images.sortedBy { it.displayOrder }, key = { it.id }) { image ->
                 AsyncImage(
@@ -290,23 +258,21 @@ private fun PhotoSection(report: Report, state: ResubmitUiState, actions: Resubm
             SectionTitle(stringResource(R.string.resubmit_new_photos))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(Dimens.FieldSpacing)) {
                 itemsIndexed(items = state.newPhotos, key = { _, uri -> uri.toString() }) { index, uri ->
-                    NewPhotoThumbnail(
-                        uri = uri,
-                        index = index,
+                    // None of these is the primary photo: that one stays as it is.
+                    PhotoThumbnail(
+                        model = uri,
+                        description = stringResource(R.string.photo_content_description, index + 1),
                         enabled = !state.isSubmitting,
                         onRemove = { actions.onRemovePhoto(uri) },
                     )
                 }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(Dimens.FieldSpacing)) {
-            SecondaryButton(onClick = actions.onTakePhoto, enabled = state.canAddPhoto) {
-                Text(stringResource(R.string.action_take_photo))
-            }
-            SecondaryButton(onClick = actions.onPickPhotos, enabled = state.canAddPhoto) {
-                Text(stringResource(R.string.action_pick_photo))
-            }
-        }
+        PhotoActionRow(
+            canAdd = state.canAddPhoto,
+            onTakePhoto = actions.onTakePhoto,
+            onPickPhotos = actions.onPickPhotos,
+        )
         if (state.photoNotice == PhotoNotice.LIMIT_REACHED) {
             Text(
                 text = stringResource(R.string.create_photo_limit_notice, ApiConfig.MAX_PHOTOS_PER_REPORT),
@@ -317,19 +283,41 @@ private fun PhotoSection(report: Report, state: ResubmitUiState, actions: Resubm
     }
 }
 
-/** An added photo. Unlike the create form, none of these is the primary photo: that one stays as it is. */
 @Composable
-private fun NewPhotoThumbnail(uri: Uri, index: Int, enabled: Boolean, onRemove: () -> Unit) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        AsyncImage(
-            model = uri,
-            contentDescription = stringResource(R.string.photo_content_description, index + 1),
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .size(Dimens.PhotoThumbnail)
-                .clip(MaterialTheme.shapes.medium),
+private fun LocationSection(state: ResubmitUiState, actions: ResubmitReportActions) {
+    FormSection(title = stringResource(R.string.create_location)) {
+        Text(
+            text = stringResource(R.string.resubmit_location_unchanged),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        TextButton(onClick = onRemove, enabled = enabled) { Text(stringResource(R.string.action_remove_photo)) }
+        AppTextField(
+            value = state.address,
+            onValueChange = actions.onAddressChange,
+            label = stringResource(R.string.label_address),
+            modifier = Modifier.fillMaxWidth(),
+            enabled = !state.isSubmitting,
+            errorText = state.fieldErrors[ResubmitField.ADDRESS]?.message(),
+            capitalization = KeyboardCapitalization.Sentences,
+        )
+    }
+}
+
+@Composable
+private fun NoteSection(state: ResubmitUiState, actions: ResubmitReportActions) {
+    FormSection(title = stringResource(R.string.resubmit_note_title)) {
+        AppTextField(
+            value = state.note,
+            onValueChange = actions.onNoteChange,
+            label = stringResource(R.string.label_resubmit_note),
+            modifier = Modifier.fillMaxWidth(),
+            enabled = !state.isSubmitting,
+            errorText = state.fieldErrors[ResubmitField.NOTE]?.message(),
+            capitalization = KeyboardCapitalization.Sentences,
+            singleLine = false,
+            minLines = NOTE_MIN_LINES,
+            imeAction = ImeAction.Default,
+        )
     }
 }
 

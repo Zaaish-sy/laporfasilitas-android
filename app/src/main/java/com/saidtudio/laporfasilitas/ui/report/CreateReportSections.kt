@@ -17,13 +17,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import coil3.compose.AsyncImage
 import com.saidtudio.laporfasilitas.R
 import com.saidtudio.laporfasilitas.data.api.ApiConfig
 import com.saidtudio.laporfasilitas.data.model.Category
@@ -37,12 +34,29 @@ import com.saidtudio.laporfasilitas.ui.theme.Dimens
 
 private const val DESCRIPTION_MIN_LINES = 3
 
-/** The filled-in form: category, text, photos, position, address, and the send button. */
+/** The filled-in form in the order a person works through it: photos, information, location. */
 @Composable
 internal fun ReportForm(state: CreateReportUiState, actions: CreateReportActions) {
-    CategorySection(state, actions)
+    PhotoSection(state, actions)
+    InformationSection(state, actions)
+    LocationSection(state, actions)
+}
 
-    Column(verticalArrangement = Arrangement.spacedBy(Dimens.FieldSpacing)) {
+/** The send button and whatever went wrong with sending, fixed at the bottom of the screen. */
+@Composable
+internal fun SubmitBar(state: CreateReportUiState, actions: CreateReportActions) {
+    state.error?.let { ErrorText(it.asMessage()) }
+    LoadingButton(
+        text = stringResource(R.string.action_submit_report),
+        isLoading = state.isSubmitting,
+        onClick = actions.onSubmit,
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+@Composable
+private fun InformationSection(state: CreateReportUiState, actions: CreateReportActions) {
+    FormSection(title = stringResource(R.string.create_information)) {
         AppTextField(
             value = state.title,
             onValueChange = actions.onTitleChange,
@@ -52,6 +66,7 @@ internal fun ReportForm(state: CreateReportUiState, actions: CreateReportActions
             errorText = state.fieldErrors[CreateField.TITLE]?.message(),
             capitalization = KeyboardCapitalization.Sentences,
         )
+        CategorySection(state, actions)
         AppTextField(
             value = state.description,
             onValueChange = actions.onDescriptionChange,
@@ -65,27 +80,6 @@ internal fun ReportForm(state: CreateReportUiState, actions: CreateReportActions
             imeAction = ImeAction.Default,
         )
     }
-
-    PhotoSection(state, actions)
-    LocationSection(state, actions)
-
-    AppTextField(
-        value = state.address,
-        onValueChange = actions.onAddressChange,
-        label = stringResource(R.string.label_address),
-        modifier = Modifier.fillMaxWidth(),
-        enabled = !state.isSubmitting,
-        errorText = state.fieldErrors[CreateField.ADDRESS]?.message(),
-        capitalization = KeyboardCapitalization.Sentences,
-    )
-
-    state.error?.let { ErrorText(it.asMessage()) }
-    LoadingButton(
-        text = stringResource(R.string.action_submit_report),
-        isLoading = state.isSubmitting,
-        onClick = actions.onSubmit,
-        modifier = Modifier.fillMaxWidth(),
-    )
 }
 
 @Composable
@@ -127,30 +121,33 @@ internal fun CategoryOption(category: Category, selected: Boolean, enabled: Bool
 
 @Composable
 private fun PhotoSection(state: CreateReportUiState, actions: CreateReportActions) {
-    Column(verticalArrangement = Arrangement.spacedBy(Dimens.FieldSpacing)) {
-        SectionTitle(
-            stringResource(R.string.create_photos, state.photos.size, ApiConfig.MAX_PHOTOS_PER_REPORT),
-        )
-        if (state.photos.isNotEmpty()) {
+    FormSection(
+        title = stringResource(R.string.create_photos, state.photos.size, ApiConfig.MAX_PHOTOS_PER_REPORT),
+    ) {
+        if (state.photos.isEmpty()) {
+            Text(
+                text = stringResource(R.string.create_photos_hint),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(Dimens.FieldSpacing)) {
                 itemsIndexed(items = state.photos, key = { _, uri -> uri.toString() }) { index, uri ->
                     PhotoThumbnail(
                         model = uri,
-                        index = index,
+                        description = stringResource(R.string.photo_content_description, index + 1),
                         enabled = !state.isSubmitting,
                         onRemove = { actions.onRemovePhoto(uri) },
+                        label = if (index == 0) stringResource(R.string.photo_primary) else null,
                     )
                 }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(Dimens.FieldSpacing)) {
-            SecondaryButton(onClick = actions.onTakePhoto, enabled = state.canAddPhoto) {
-                Text(stringResource(R.string.action_take_photo))
-            }
-            SecondaryButton(onClick = actions.onPickPhotos, enabled = state.canAddPhoto) {
-                Text(stringResource(R.string.action_pick_photo))
-            }
-        }
+        PhotoActionRow(
+            canAdd = state.canAddPhoto,
+            onTakePhoto = actions.onTakePhoto,
+            onPickPhotos = actions.onPickPhotos,
+        )
         if (state.photoNotice == PhotoNotice.LIMIT_REACHED) {
             Text(
                 text = stringResource(R.string.create_photo_limit_notice, ApiConfig.MAX_PHOTOS_PER_REPORT),
@@ -162,27 +159,8 @@ private fun PhotoSection(state: CreateReportUiState, actions: CreateReportAction
 }
 
 @Composable
-private fun PhotoThumbnail(model: Any, index: Int, enabled: Boolean, onRemove: () -> Unit) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        AsyncImage(
-            model = model,
-            contentDescription = stringResource(R.string.photo_content_description, index + 1),
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .size(Dimens.PhotoThumbnail)
-                .clip(MaterialTheme.shapes.medium),
-        )
-        if (index == 0) {
-            Text(text = stringResource(R.string.photo_primary), style = MaterialTheme.typography.labelSmall)
-        }
-        TextButton(onClick = onRemove, enabled = enabled) { Text(stringResource(R.string.action_remove_photo)) }
-    }
-}
-
-@Composable
 private fun LocationSection(state: CreateReportUiState, actions: CreateReportActions) {
-    Column(verticalArrangement = Arrangement.spacedBy(Dimens.TextSpacing)) {
-        SectionTitle(stringResource(R.string.create_location))
+    FormSection(title = stringResource(R.string.create_location)) {
         when (val location = state.location) {
             LocationState.Loading -> Row(
                 horizontalArrangement = Arrangement.spacedBy(Dimens.FieldSpacing),
@@ -216,6 +194,15 @@ private fun LocationSection(state: CreateReportUiState, actions: CreateReportAct
             }
         }
         state.fieldErrors[CreateField.LOCATION]?.let { ErrorText(it.message()) }
+        AppTextField(
+            value = state.address,
+            onValueChange = actions.onAddressChange,
+            label = stringResource(R.string.label_address),
+            modifier = Modifier.fillMaxWidth(),
+            enabled = !state.isSubmitting,
+            errorText = state.fieldErrors[CreateField.ADDRESS]?.message(),
+            capitalization = KeyboardCapitalization.Sentences,
+        )
     }
 }
 
