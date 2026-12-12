@@ -16,6 +16,9 @@ object Dimens {
     val FabClearance = 88.dp
     val ProgressSize = 20.dp
     val ProgressStroke = 2.dp
+    val CardBorderWidth = 1.dp
+    val BadgePaddingHorizontal = 10.dp
+    val BadgePaddingVertical = 4.dp
 
     // Corner radii (UI/UX planning, section 3.4). Inputs and images share one radius.
     val RadiusBadge = 8.dp
