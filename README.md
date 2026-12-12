@@ -7,14 +7,36 @@ Aplikasi ini adalah klien dari backend [`laporfasilitas-api`](https://github.com
 ## Fitur yang sudah ada
 
 - **Akun**: daftar dan masuk. Token masuk disimpan terenkripsi dengan Android Keystore dan dikeluarkan dari cadangan Android.
-- **Daftar laporan**: menampilkan laporan terbit dalam radius 3 km dari posisi pengguna. Bila tidak ada yang terdekat, posisi tidak dapat dibaca, atau izin lokasi belum diberikan, daftar menampilkan semua laporan terbit disertai penjelasan.
-- **Buat laporan**: foto dari kamera atau galeri (pemilih foto sistem), kategori, deskripsi, dan lokasi dari GPS. Foto diperkecil sebelum diunggah.
-- **Laporan saya** dan **detail laporan**: status moderasi, publikasi, dan penyelesaian, serta catatan moderator bagi pelapor.
+- **Navigasi**: bilah bawah dengan empat tab, yaitu Beranda, Peta, Laporan, dan Profil. Setiap tab mempertahankan isinya saat pengguna berpindah tab; bilah disembunyikan di layar detail dan formulir.
+- **Beranda**: menampilkan laporan terbit dalam radius 3 km dari posisi pengguna. Bila tidak ada yang terdekat, posisi tidak dapat dibaca, atau izin lokasi belum diberikan, daftar menampilkan semua laporan terbit disertai penjelasan.
+- **Buat laporan**: foto dari kamera atau galeri (pemilih foto sistem), kategori, deskripsi, dan lokasi dari GPS. Foto diperkecil sebelum diunggah. Tombol kirim tetap terlihat di bawah layar.
+- **Laporan** (laporan saya) dan **detail laporan**: tiga status tampil terpisah dengan lencana berwarna, yaitu tinjauan, penayangan, dan penanganan, disertai riwayat status berbentuk linimasa dan catatan moderator bagi pelapor. Pengunjung lain hanya melihat status penanganan.
 - **Revisi**: laporan yang diminta direvisi dapat diperbaiki dan diajukan ulang. Bila laporan sudah berubah di server, aplikasi memberi tahu dan memuat ulang.
-- **Peta**: marker semua laporan terbit; ketuk marker untuk ringkasan, lalu buka detail. Ada filter kategori dan status, serta titik lokasi pengguna setelah izin diberikan.
+- **Peta**: marker semua laporan terbit; ketuk marker untuk ringkasan, lalu buka detail. Ada filter kategori dan status, serta titik lokasi pengguna setelah izin diberikan. Posisi dan zoom peta dipertahankan saat berpindah tab atau layar diputar.
+- **Profil**: nama, email, nomor telepon, versi aplikasi, dan tombol keluar.
 - **Penanganan galat**: tampilan loading, kosong, dan galat jaringan, serta pesan khusus untuk 409, 413, 422, dan 429.
 
 Moderasi dilakukan di dashboard web backend (`/admin`), bukan di aplikasi ini.
+
+## Tampilan
+
+Tangkapan layar diambil dari aplikasi yang berjalan di HP terhadap backend produksi, dengan akun dan data demo.
+
+| Masuk | Daftar | Beranda |
+| --- | --- | --- |
+| <img src="docs/screenshots/01-login.jpg" width="240" alt="Layar masuk"> | <img src="docs/screenshots/02-daftar.jpg" width="240" alt="Layar daftar"> | <img src="docs/screenshots/03-beranda.jpg" width="240" alt="Beranda dengan daftar laporan terbit"> |
+
+| Peta | Ringkasan marker | Detail laporan |
+| --- | --- | --- |
+| <img src="docs/screenshots/04-peta.jpg" width="240" alt="Peta dengan marker laporan"> | <img src="docs/screenshots/05-peta-ringkasan.jpg" width="240" alt="Peta dengan ringkasan marker terpilih"> | <img src="docs/screenshots/06-detail-laporan.jpg" width="240" alt="Detail laporan orang lain dengan riwayat status"> |
+
+| Laporan saya | Detail laporan saya | Laporan perlu revisi |
+| --- | --- | --- |
+| <img src="docs/screenshots/07-laporan-saya.jpg" width="240" alt="Daftar laporan saya dengan lencana status"> | <img src="docs/screenshots/08-detail-laporan-saya.jpg" width="240" alt="Detail laporan sendiri dengan tiga status"> | <img src="docs/screenshots/11-detail-perlu-revisi.jpg" width="240" alt="Detail laporan yang diminta revisi, dengan tombol Revisi laporan"> |
+
+| Buat laporan: foto dan informasi | Buat laporan: lokasi | Profil |
+| --- | --- | --- |
+| <img src="docs/screenshots/09-buat-laporan-foto.jpg" width="240" alt="Formulir buat laporan, bagian foto dan informasi"> | <img src="docs/screenshots/10-buat-laporan-lokasi.jpg" width="240" alt="Formulir buat laporan, bagian lokasi"> | <img src="docs/screenshots/12-profil.jpg" width="240" alt="Layar profil"> |
 
 ## Teknologi
 
@@ -23,7 +45,7 @@ Moderasi dilakukan di dashboard web backend (`/admin`), bukan di aplikasi ini.
 | Bahasa | Kotlin 2.2.10 |
 | Android Gradle Plugin | 9.4.1 (Gradle 9.6.0 lewat wrapper) |
 | SDK | minSdk 24, targetSdk 37, compileSdk 37 |
-| Antarmuka | Jetpack Compose (BOM 2026.02.01), Material 3, Navigation 3 |
+| Antarmuka | Jetpack Compose (BOM 2026.02.01), Material 3 (tema terang, palet teal), Navigation 3 |
 | Jaringan | Retrofit 3.0.0, OkHttp 4.12.0, kotlinx.serialization |
 | Peta | MapLibre Native Android 13.5.4, tile OpenFreeMap (gaya Liberty) |
 | Lokasi | Google Play services Location 21.3.0 |
@@ -62,7 +84,7 @@ Kamera dan galeri dibuka lewat aplikasi kamera dan pemilih foto sistem, sehingga
 .\gradlew.bat testDebugUnitTest
 ```
 
-Per 10 Desember 2026 ada 119 tes unit dan semuanya lulus. Tes mencakup pemetaan galat API, logika daftar dan peta, penyaringan, serta pemilihan marker. Tampilan layar (Compose) belum memiliki tes otomatis dan diperiksa manual di perangkat.
+Per 13 Desember 2026 ada 136 tes unit dan semuanya lulus. Tes mencakup pemetaan galat API, logika daftar dan peta, penyaringan, pemilihan marker, perpindahan tab, profil, serta pemetaan warna status dan kontras teksnya. Tampilan layar (Compose) belum memiliki tes otomatis dan diperiksa manual di perangkat.
 
 ## Peta dan atribusi
 
@@ -73,12 +95,12 @@ Peta memakai data OpenStreetMap lewat layanan tile publik OpenFreeMap tanpa kunc
 ```
 app/src/main/java/com/saidtudio/laporfasilitas/
   data/        api (Retrofit, galat), image (kompresi foto), location, model, repository, token
-  ui/          auth, common, home, map, navigation, report, theme
+  ui/          auth, common, map, navigation, profile, report, theme
 ```
 
 ## Status terhadap kriteria MVP
 
-Per 10 Desember 2026, merujuk PRD bagian 13.1:
+Per 13 Desember 2026, merujuk PRD bagian 13.1:
 
 | # | Kriteria | Status |
 | --- | --- | --- |
@@ -103,5 +125,6 @@ Per 10 Desember 2026, merujuk PRD bagian 13.1:
 - Belum ada draft lokal (Room), sehingga laporan yang belum terkirim hilang bila aplikasi ditutup.
 - Belum ada konfirmasi komunitas dan bukti penyelesaian, sehingga status penyelesaian belum berubah dari "Menunggu tindakan".
 - Peta memuat satu halaman dari daftar laporan terbit; untuk data yang jauh lebih besar diperlukan endpoint khusus peta.
-- Kamera peta kembali ke Samarinda setiap layar peta dibuka ulang, kecuali ada marker terpilih.
-- Catatan "daftar dibatasi radius 3 km" ditambahkan dan lulus tes unit, tetapi tampilannya di layar belum diamati.
+- Posisi kamera peta dipertahankan saat berpindah tab atau layar diputar, tetapi kembali ke Samarinda setelah aplikasi ditutup dari daftar aplikasi terbaru.
+- Tampilan hanya tema terang. Font Inter dan logo aplikasi belum dipasang: logo di layar masuk berupa tanda sementara, dan ikon peluncur masih bawaan template Android.
+- Belum ada lupa kata sandi, ubah profil, dan notifikasi.
