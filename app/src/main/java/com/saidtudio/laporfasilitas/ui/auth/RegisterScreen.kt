@@ -2,8 +2,10 @@ package com.saidtudio.laporfasilitas.ui.auth
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -65,8 +67,14 @@ fun RegisterScreen(
             .padding(Dimens.ScreenPadding),
         verticalArrangement = Arrangement.spacedBy(Dimens.FieldSpacing, alignment = Alignment.CenterVertically),
     ) {
+        AuthHeader()
+        Spacer(modifier = Modifier.height(Dimens.SectionSpacing))
         Text(text = stringResource(R.string.register_title), style = MaterialTheme.typography.headlineMedium)
-        Text(text = stringResource(R.string.register_subtitle), style = MaterialTheme.typography.bodyMedium)
+        Text(
+            text = stringResource(R.string.register_subtitle),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
 
         AppTextField(
             value = state.name,

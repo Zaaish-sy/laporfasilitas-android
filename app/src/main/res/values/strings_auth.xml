@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="login_title">Masuk</string>
-    <string name="login_subtitle">Laporkan kerusakan fasilitas umum di sekitar Anda.</string>
+    <string name="login_subtitle">Masuk untuk melaporkan kerusakan dan memantau laporan Anda.</string>
+    <string name="auth_tagline">Laporkan kerusakan fasilitas umum di sekitar Anda.</string>
     <string name="label_email">Email</string>
     <string name="label_password">Password</string>
     <string name="action_login">Masuk</string>
