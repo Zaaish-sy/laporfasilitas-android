@@ -7,6 +7,7 @@
     <string name="resubmit_existing_photos_note">Foto yang sudah ada tidak bisa dihapus. Anda hanya dapat menambah foto.</string>
     <string name="resubmit_new_photos">Foto tambahan</string>
     <string name="resubmit_location_unchanged">Titik lokasi laporan tidak berubah. Anda hanya dapat memperbaiki alamat atau patokannya.</string>
+    <string name="resubmit_note_title">Pesan untuk admin</string>
     <string name="label_resubmit_note">Catatan untuk admin (opsional)</string>
 
     <string name="action_revise_report">Revisi laporan</string>

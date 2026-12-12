@@ -6,12 +6,14 @@
     <string name="action_submit_report">Kirim laporan</string>
 
     <string name="create_title">Buat laporan</string>
+    <string name="create_information">Informasi laporan</string>
     <string name="create_category">Kategori</string>
     <string name="label_title">Judul</string>
     <string name="label_description">Deskripsi</string>
     <string name="label_address">Alamat atau patokan (opsional)</string>
 
     <string name="create_photos">Foto (%1$d dari %2$d)</string>
+    <string name="create_photos_hint">Tambahkan foto kerusakan sebagai bukti. Foto pertama menjadi foto utama.</string>
     <string name="action_take_photo">Ambil foto</string>
     <string name="action_pick_photo">Pilih dari galeri</string>
     <string name="action_remove_photo">Hapus</string>

@@ -4,32 +4,21 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.saidtudio.laporfasilitas.R
 import com.saidtudio.laporfasilitas.data.api.ApiConfig
+import com.saidtudio.laporfasilitas.ui.common.ScreenHeader
 import com.saidtudio.laporfasilitas.ui.common.rememberLocationAccess
-import com.saidtudio.laporfasilitas.ui.theme.Dimens
 
 /** Everything the form can ask for, so the screen takes one value instead of a dozen lambdas. */
 class CreateReportActions(
@@ -107,31 +96,19 @@ fun CreateReportScreen(
     actions: CreateReportActions,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .imePadding()
-            .verticalScroll(rememberScrollState())
-            .padding(Dimens.ScreenPadding),
-        verticalArrangement = Arrangement.spacedBy(Dimens.SectionSpacing),
-    ) {
-        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = stringResource(R.string.create_title),
-                style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.weight(1f),
+    Column(modifier = modifier.fillMaxSize()) {
+        ScreenHeader(title = stringResource(R.string.create_title), onBack = actions.onClose)
+        if (state.isSubmitted) {
+            SuccessContent(
+                title = stringResource(R.string.create_success_title),
+                message = stringResource(R.string.create_success_message),
+                buttonText = stringResource(R.string.action_back_to_list),
+                onClick = actions.onClose,
             )
-            TextButton(onClick = actions.onClose) { Text(stringResource(R.string.action_close)) }
+        } else {
+            FormLayout(modifier = Modifier.fillMaxSize(), bottomBar = { SubmitBar(state, actions) }) {
+                ReportForm(state, actions)
+            }
         }
-        if (state.isSubmitted) SubmittedContent(onClose = actions.onClose) else ReportForm(state, actions)
-    }
-}
-
-@Composable
-private fun SubmittedContent(onClose: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(Dimens.FieldSpacing)) {
-        Text(text = stringResource(R.string.create_success_title), style = MaterialTheme.typography.titleLarge)
-        Text(text = stringResource(R.string.create_success_message))
-        TextButton(onClick = onClose) { Text(stringResource(R.string.action_back_to_list)) }
     }
 }
