@@ -3,6 +3,7 @@
     <string name="action_show">Tampilkan</string>
     <string name="action_hide">Sembunyikan</string>
     <string name="action_retry">Coba lagi</string>
+    <string name="action_back">Kembali</string>
 
     <string name="error_unauthenticated">Sesi Anda berakhir. Silakan masuk lagi.</string>
     <string name="error_invalid_credentials">Email atau password salah.</string>

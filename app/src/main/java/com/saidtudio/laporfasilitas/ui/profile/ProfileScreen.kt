@@ -1,7 +1,6 @@
 package com.saidtudio.laporfasilitas.ui.profile
 
 import android.content.Context
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,7 +13,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,6 +26,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.saidtudio.laporfasilitas.R
 import com.saidtudio.laporfasilitas.data.model.User
 import com.saidtudio.laporfasilitas.ui.common.CenteredContent
+import com.saidtudio.laporfasilitas.ui.common.InfoCard
 import com.saidtudio.laporfasilitas.ui.common.ScreenHeader
 import com.saidtudio.laporfasilitas.ui.common.SecondaryButton
 import com.saidtudio.laporfasilitas.ui.common.asMessage
@@ -95,25 +94,15 @@ private fun ProfileDetails(user: User) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.large,
-            color = MaterialTheme.colorScheme.surface,
-            border = BorderStroke(Dimens.CardBorderWidth, MaterialTheme.colorScheme.outlineVariant),
-        ) {
-            Column(
-                modifier = Modifier.padding(Dimens.CardPadding),
-                verticalArrangement = Arrangement.spacedBy(Dimens.FieldSpacing),
-            ) {
-                InfoRow(
-                    label = stringResource(R.string.profile_phone),
-                    value = user.phone ?: stringResource(R.string.profile_phone_empty),
-                )
-                InfoRow(
-                    label = stringResource(R.string.profile_version),
-                    value = appVersionName(LocalContext.current),
-                )
-            }
+        InfoCard {
+            InfoRow(
+                label = stringResource(R.string.profile_phone),
+                value = user.phone ?: stringResource(R.string.profile_phone_empty),
+            )
+            InfoRow(
+                label = stringResource(R.string.profile_version),
+                value = appVersionName(LocalContext.current),
+            )
         }
     }
 }

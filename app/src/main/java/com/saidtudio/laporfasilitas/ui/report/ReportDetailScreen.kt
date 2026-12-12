@@ -1,26 +1,33 @@
 package com.saidtudio.laporfasilitas.ui.report
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -28,12 +35,15 @@ import coil3.compose.AsyncImage
 import com.saidtudio.laporfasilitas.R
 import com.saidtudio.laporfasilitas.data.model.ModerationStatus
 import com.saidtudio.laporfasilitas.data.model.Report
+import com.saidtudio.laporfasilitas.data.model.StatusType
 import com.saidtudio.laporfasilitas.ui.common.CenteredContent
 import com.saidtudio.laporfasilitas.ui.common.ErrorText
+import com.saidtudio.laporfasilitas.ui.common.InfoCard
 import com.saidtudio.laporfasilitas.ui.common.PrimaryButton
 import com.saidtudio.laporfasilitas.ui.common.ScreenHeader
 import com.saidtudio.laporfasilitas.ui.common.SecondaryButton
-import com.saidtudio.laporfasilitas.ui.common.SectionTitle
+import com.saidtudio.laporfasilitas.ui.common.StatusBadge
+import com.saidtudio.laporfasilitas.ui.common.StatusTone
 import com.saidtudio.laporfasilitas.ui.common.asMessage
 import com.saidtudio.laporfasilitas.ui.theme.Dimens
 
@@ -68,9 +78,7 @@ fun ReportDetailScreen(
     val report = state.report
     val error = state.error
     Column(modifier = modifier.fillMaxSize()) {
-        ScreenHeader(title = stringResource(R.string.detail_title)) {
-            TextButton(onClick = onClose) { Text(stringResource(R.string.action_close)) }
-        }
+        ScreenHeader(title = stringResource(R.string.detail_title), onBack = onClose)
         when {
             state.isLoading -> CenteredContent { CircularProgressIndicator() }
             error != null -> CenteredContent {
@@ -98,13 +106,16 @@ private fun ReportDetailContent(
     ) {
         if (report.images.isNotEmpty()) PhotoStrip(report)
         Summary(report)
+        StatusCard(report)
         // Only the author is sent the moderation status, so only the author ever sees this button.
         if (report.moderationStatus == ModerationStatus.NEEDS_REVISION) {
             PrimaryButton(onClick = onResubmit, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.action_revise_report))
             }
         }
-        Section(titleRes = R.string.detail_description) { Text(text = report.description) }
+        Section(titleRes = R.string.detail_description) {
+            Text(text = report.description, style = MaterialTheme.typography.bodyLarge)
+        }
         Section(titleRes = R.string.detail_location) { LocationText(report) }
         Section(titleRes = R.string.detail_history) { HistorySection(state, onRetry) }
     }
@@ -112,8 +123,8 @@ private fun ReportDetailContent(
 
 @Composable
 private fun Section(titleRes: Int, content: @Composable () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(Dimens.TextSpacing)) {
-        SectionTitle(stringResource(titleRes))
+    Column(verticalArrangement = Arrangement.spacedBy(Dimens.FieldSpacing)) {
+        Text(text = stringResource(titleRes), style = MaterialTheme.typography.titleMedium)
         content()
     }
 }
@@ -136,14 +147,8 @@ private fun PhotoStrip(report: Report) {
 
 @Composable
 private fun Summary(report: Report) {
-    // Only the author, admins and volunteers are sent the moderation status. Others see how the repair stands.
-    val status = if (report.moderationStatus != null) {
-        stageLabel(reportStage(report.moderationStatus, report.publicationStatus), report.resolutionStatus)
-    } else {
-        resolutionStatusLabel(report.resolutionStatus)
-    }
     Column(verticalArrangement = Arrangement.spacedBy(Dimens.TextSpacing)) {
-        Text(text = report.title, style = MaterialTheme.typography.headlineSmall)
+        Text(text = report.title, style = MaterialTheme.typography.headlineMedium)
         report.category?.let { category ->
             Text(
                 text = category.name,
@@ -151,7 +156,6 @@ private fun Summary(report: Report) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Text(text = status, style = MaterialTheme.typography.labelLarge)
         Text(
             text = stringResource(R.string.my_reports_submitted_on, isoDate(report.createdAt)),
             style = MaterialTheme.typography.bodySmall,
@@ -160,10 +164,45 @@ private fun Summary(report: Report) {
     }
 }
 
+/**
+ * The three statuses, each on its own row: an approved report is not a repaired one. Only the
+ * author, admins and volunteers are sent the first two; everyone else sees how the repair stands.
+ */
+@Composable
+private fun StatusCard(report: Report) {
+    InfoCard {
+        report.moderationStatus?.let { StatusRow(StatusType.MODERATION, it, moderationTone(it)) }
+        report.publicationStatus?.let { StatusRow(StatusType.PUBLICATION, it, publicationTone(it)) }
+        StatusRow(StatusType.RESOLUTION, report.resolutionStatus, resolutionTone(report.resolutionStatus))
+    }
+}
+
+@Composable
+private fun StatusRow(statusType: String, status: String, tone: StatusTone) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = statusTypeLabel(statusType),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        StatusBadge(text = statusLabel(statusType, status), tone = tone)
+    }
+}
+
 @Composable
 private fun LocationText(report: Report) {
-    Text(text = stringResource(R.string.location_found, report.location.latitude, report.location.longitude))
-    report.location.address?.takeIf { it.isNotBlank() }?.let { Text(text = it) }
+    Column(verticalArrangement = Arrangement.spacedBy(Dimens.TextSpacing)) {
+        report.location.address?.takeIf { it.isNotBlank() }?.let { Text(text = it, style = MaterialTheme.typography.bodyLarge) }
+        Text(
+            text = stringResource(R.string.detail_coordinates, report.location.latitude, report.location.longitude),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
 }
 
 @Composable
@@ -176,14 +215,49 @@ private fun HistorySection(state: ReportDetailUiState, onRetry: () -> Unit) {
             SecondaryButton(onClick = onRetry) { Text(stringResource(R.string.action_retry)) }
         }
         entries.isEmpty() -> Text(text = stringResource(R.string.history_empty))
-        else -> Column(verticalArrangement = Arrangement.spacedBy(Dimens.FieldSpacing)) {
+        else -> Column {
             entries.forEachIndexed { index, entry ->
-                if (index > 0) HorizontalDivider()
-                when (entry) {
-                    is HistoryEntry.Submitted -> SubmittedEntry(entry)
-                    is HistoryEntry.Change -> ChangeEntry(entry)
+                TimelineItem(isLast = index == entries.lastIndex) {
+                    when (entry) {
+                        is HistoryEntry.Submitted -> SubmittedEntry(entry)
+                        is HistoryEntry.Change -> ChangeEntry(entry)
+                    }
                 }
             }
+        }
+    }
+}
+
+/** One step on the vertical timeline: a dot, and a line down to the next step unless this is the last. */
+@Composable
+private fun TimelineItem(isLast: Boolean, content: @Composable () -> Unit) {
+    val dotColor = MaterialTheme.colorScheme.primary
+    val lineColor = MaterialTheme.colorScheme.outlineVariant
+    Row(modifier = Modifier.height(IntrinsicSize.Min)) {
+        Box(
+            modifier = Modifier
+                .width(Dimens.TimelineGutter)
+                .fillMaxHeight()
+                .drawBehind {
+                    val centerX = size.width / 2
+                    val dotY = Dimens.TimelineDotCenterY.toPx()
+                    if (!isLast) {
+                        drawLine(
+                            color = lineColor,
+                            start = Offset(centerX, dotY),
+                            end = Offset(centerX, size.height),
+                            strokeWidth = Dimens.TimelineLineWidth.toPx(),
+                        )
+                    }
+                    drawCircle(color = dotColor, radius = Dimens.TimelineDotSize.toPx() / 2, center = Offset(centerX, dotY))
+                },
+        )
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .then(if (isLast) Modifier else Modifier.padding(bottom = Dimens.SectionSpacing)),
+        ) {
+            content()
         }
     }
 }

@@ -21,6 +21,10 @@ object Dimens {
     val AvatarSize = 72.dp
     val LogoSize = 64.dp
     val LogoIconSize = 36.dp
+    val TimelineGutter = 24.dp
+    val TimelineDotSize = 10.dp
+    val TimelineDotCenterY = 10.dp
+    val TimelineLineWidth = 2.dp
     val ButtonBorderWidth = 1.dp
     val BadgePaddingHorizontal = 10.dp
     val BadgePaddingVertical = 4.dp

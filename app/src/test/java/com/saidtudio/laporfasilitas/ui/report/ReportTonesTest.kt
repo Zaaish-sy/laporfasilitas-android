@@ -1,5 +1,7 @@
 package com.saidtudio.laporfasilitas.ui.report
 
+import com.saidtudio.laporfasilitas.data.model.ModerationStatus
+import com.saidtudio.laporfasilitas.data.model.PublicationStatus
 import com.saidtudio.laporfasilitas.data.model.ResolutionStatus
 import com.saidtudio.laporfasilitas.ui.common.StatusTone
 import org.junit.Assert.assertEquals
@@ -32,5 +34,22 @@ class ReportTonesTest {
         assertEquals(StatusTone.Positive, resolutionTone(ResolutionStatus.RESOLVED))
         assertEquals(StatusTone.Revision, resolutionTone(ResolutionStatus.REOPENED))
         assertEquals(StatusTone.Neutral, resolutionTone("status_from_the_future"))
+    }
+
+    @Test
+    fun `moderation decisions map to their tones and an unknown one is neutral`() {
+        assertEquals(StatusTone.Pending, moderationTone(ModerationStatus.PENDING_REVIEW))
+        assertEquals(StatusTone.Revision, moderationTone(ModerationStatus.NEEDS_REVISION))
+        assertEquals(StatusTone.Positive, moderationTone(ModerationStatus.APPROVED))
+        assertEquals(StatusTone.Negative, moderationTone(ModerationStatus.REJECTED))
+        assertEquals(StatusTone.Neutral, moderationTone("status_from_the_future"))
+    }
+
+    @Test
+    fun `only a published report is teal, every other publication status is neutral`() {
+        assertEquals(StatusTone.Published, publicationTone(PublicationStatus.PUBLISHED))
+        assertEquals(StatusTone.Neutral, publicationTone(PublicationStatus.UNPUBLISHED))
+        assertEquals(StatusTone.Neutral, publicationTone(PublicationStatus.HIDDEN))
+        assertEquals(StatusTone.Neutral, publicationTone(PublicationStatus.ARCHIVED))
     }
 }

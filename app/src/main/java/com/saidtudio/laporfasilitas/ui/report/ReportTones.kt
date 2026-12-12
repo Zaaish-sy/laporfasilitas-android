@@ -1,5 +1,7 @@
 package com.saidtudio.laporfasilitas.ui.report
 
+import com.saidtudio.laporfasilitas.data.model.ModerationStatus
+import com.saidtudio.laporfasilitas.data.model.PublicationStatus
 import com.saidtudio.laporfasilitas.data.model.ResolutionStatus
 import com.saidtudio.laporfasilitas.ui.common.StatusTone
 
@@ -20,3 +22,16 @@ fun resolutionTone(status: String): StatusTone = when (status) {
     ResolutionStatus.REOPENED -> StatusTone.Revision
     else -> StatusTone.Neutral
 }
+
+/** The tone of a moderation decision. */
+fun moderationTone(status: String): StatusTone = when (status) {
+    ModerationStatus.PENDING_REVIEW -> StatusTone.Pending
+    ModerationStatus.NEEDS_REVISION -> StatusTone.Revision
+    ModerationStatus.APPROVED -> StatusTone.Positive
+    ModerationStatus.REJECTED -> StatusTone.Negative
+    else -> StatusTone.Neutral
+}
+
+/** Only a report that is on the public list stands out; one that is off it, for any reason, stays neutral. */
+fun publicationTone(status: String): StatusTone =
+    if (status == PublicationStatus.PUBLISHED) StatusTone.Published else StatusTone.Neutral
