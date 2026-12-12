@@ -47,7 +47,6 @@ private val SummaryMaxWidth = 420.dp
 fun MapRoute(
     viewModel: MapViewModel,
     onOpenReport: (String) -> Unit,
-    onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -68,7 +67,6 @@ fun MapRoute(
         onSelectReport = viewModel::select,
         onClearSelection = viewModel::clearSelection,
         onOpenReport = onOpenReport,
-        onClose = onClose,
         modifier = modifier,
     )
 }
@@ -84,7 +82,6 @@ fun MapScreen(
     onSelectReport: (String) -> Unit,
     onClearSelection: () -> Unit,
     onOpenReport: (String) -> Unit,
-    onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -101,7 +98,6 @@ fun MapScreen(
     Column(modifier = modifier.fillMaxSize()) {
         ScreenHeader(title = stringResource(R.string.map_title)) {
             TextButton(onClick = onRefresh, enabled = !state.isLoading) { Text(stringResource(R.string.action_refresh)) }
-            TextButton(onClick = onClose) { Text(stringResource(R.string.action_close)) }
         }
         if (landscape) {
             // Turned sideways there is little height left, so both filters share one row.

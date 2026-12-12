@@ -1,0 +1,6 @@
+<resources>
+    <string name="profile_title">Profil</string>
+    <string name="profile_phone">Nomor telepon</string>
+    <string name="profile_phone_empty">Belum diisi</string>
+    <string name="profile_version">Versi aplikasi</string>
+</resources>
