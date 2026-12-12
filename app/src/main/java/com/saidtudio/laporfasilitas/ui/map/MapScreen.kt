@@ -12,12 +12,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -33,7 +31,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.saidtudio.laporfasilitas.R
 import com.saidtudio.laporfasilitas.data.model.Report
+import com.saidtudio.laporfasilitas.ui.common.PrimaryButton
 import com.saidtudio.laporfasilitas.ui.common.ScreenHeader
+import com.saidtudio.laporfasilitas.ui.common.SecondaryButton
 import com.saidtudio.laporfasilitas.ui.common.asMessage
 import com.saidtudio.laporfasilitas.ui.common.rememberLocationAccess
 import com.saidtudio.laporfasilitas.ui.report.ReportThumbnail
@@ -267,7 +267,7 @@ private fun ErrorCard(message: String, onRetry: () -> Unit, modifier: Modifier =
             verticalArrangement = Arrangement.spacedBy(Dimens.FieldSpacing),
         ) {
             Text(text = message, color = MaterialTheme.colorScheme.error)
-            OutlinedButton(onClick = onRetry) { Text(stringResource(R.string.action_retry)) }
+            SecondaryButton(onClick = onRetry) { Text(stringResource(R.string.action_retry)) }
         }
     }
 }
@@ -298,7 +298,7 @@ private fun SummaryCard(report: Report, onOpen: () -> Unit, onDismiss: () -> Uni
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(Dimens.FieldSpacing)) {
-                Button(onClick = onOpen) { Text(stringResource(R.string.map_open_detail)) }
+                PrimaryButton(onClick = onOpen) { Text(stringResource(R.string.map_open_detail)) }
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) }
             }
         }

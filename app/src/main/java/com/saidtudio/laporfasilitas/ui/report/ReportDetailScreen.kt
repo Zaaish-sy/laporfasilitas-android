@@ -10,11 +10,9 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -32,7 +30,9 @@ import com.saidtudio.laporfasilitas.data.model.ModerationStatus
 import com.saidtudio.laporfasilitas.data.model.Report
 import com.saidtudio.laporfasilitas.ui.common.CenteredContent
 import com.saidtudio.laporfasilitas.ui.common.ErrorText
+import com.saidtudio.laporfasilitas.ui.common.PrimaryButton
 import com.saidtudio.laporfasilitas.ui.common.ScreenHeader
+import com.saidtudio.laporfasilitas.ui.common.SecondaryButton
 import com.saidtudio.laporfasilitas.ui.common.SectionTitle
 import com.saidtudio.laporfasilitas.ui.common.asMessage
 import com.saidtudio.laporfasilitas.ui.theme.Dimens
@@ -75,7 +75,7 @@ fun ReportDetailScreen(
             state.isLoading -> CenteredContent { CircularProgressIndicator() }
             error != null -> CenteredContent {
                 Text(text = error.asMessage(), color = MaterialTheme.colorScheme.error)
-                OutlinedButton(onClick = onRetry) { Text(stringResource(R.string.action_retry)) }
+                SecondaryButton(onClick = onRetry) { Text(stringResource(R.string.action_retry)) }
             }
             report != null -> ReportDetailContent(report = report, state = state, onRetry = onRetry, onResubmit = onResubmit)
         }
@@ -100,7 +100,7 @@ private fun ReportDetailContent(
         Summary(report)
         // Only the author is sent the moderation status, so only the author ever sees this button.
         if (report.moderationStatus == ModerationStatus.NEEDS_REVISION) {
-            Button(onClick = onResubmit, modifier = Modifier.fillMaxWidth()) {
+            PrimaryButton(onClick = onResubmit, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.action_revise_report))
             }
         }
@@ -173,7 +173,7 @@ private fun HistorySection(state: ReportDetailUiState, onRetry: () -> Unit) {
     when {
         historyError != null -> {
             ErrorText(historyError.asMessage())
-            OutlinedButton(onClick = onRetry) { Text(stringResource(R.string.action_retry)) }
+            SecondaryButton(onClick = onRetry) { Text(stringResource(R.string.action_retry)) }
         }
         entries.isEmpty() -> Text(text = stringResource(R.string.history_empty))
         else -> Column(verticalArrangement = Arrangement.spacedBy(Dimens.FieldSpacing)) {

@@ -3,8 +3,8 @@ package com.saidtudio.laporfasilitas.ui.common
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -109,11 +109,13 @@ fun LoadingButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    Button(onClick = onClick, enabled = enabled && !isLoading, modifier = modifier) {
+    PrimaryButton(onClick = onClick, enabled = enabled && !isLoading, modifier = modifier) {
         if (isLoading) {
+            // The default spinner color is the button color itself, so it would not show.
             CircularProgressIndicator(
                 modifier = Modifier.size(Dimens.ProgressSize),
                 strokeWidth = Dimens.ProgressStroke,
+                color = LocalContentColor.current,
             )
         } else {
             Text(text)

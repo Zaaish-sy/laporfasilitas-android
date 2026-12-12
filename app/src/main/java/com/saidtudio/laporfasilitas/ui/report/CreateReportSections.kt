@@ -11,7 +11,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -31,6 +30,7 @@ import com.saidtudio.laporfasilitas.data.model.Category
 import com.saidtudio.laporfasilitas.ui.common.AppTextField
 import com.saidtudio.laporfasilitas.ui.common.ErrorText
 import com.saidtudio.laporfasilitas.ui.common.LoadingButton
+import com.saidtudio.laporfasilitas.ui.common.SecondaryButton
 import com.saidtudio.laporfasilitas.ui.common.SectionTitle
 import com.saidtudio.laporfasilitas.ui.common.asMessage
 import com.saidtudio.laporfasilitas.ui.theme.Dimens
@@ -97,7 +97,7 @@ private fun CategorySection(state: CreateReportUiState, actions: CreateReportAct
             state.isLoadingCategories -> CircularProgressIndicator()
             categoriesError != null -> {
                 ErrorText(categoriesError.asMessage())
-                OutlinedButton(onClick = actions.onRetryCategories) { Text(stringResource(R.string.action_retry)) }
+                SecondaryButton(onClick = actions.onRetryCategories) { Text(stringResource(R.string.action_retry)) }
             }
             else -> state.categories.forEach { category ->
                 CategoryOption(
@@ -144,10 +144,10 @@ private fun PhotoSection(state: CreateReportUiState, actions: CreateReportAction
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(Dimens.FieldSpacing)) {
-            OutlinedButton(onClick = actions.onTakePhoto, enabled = state.canAddPhoto) {
+            SecondaryButton(onClick = actions.onTakePhoto, enabled = state.canAddPhoto) {
                 Text(stringResource(R.string.action_take_photo))
             }
-            OutlinedButton(onClick = actions.onPickPhotos, enabled = state.canAddPhoto) {
+            SecondaryButton(onClick = actions.onPickPhotos, enabled = state.canAddPhoto) {
                 Text(stringResource(R.string.action_pick_photo))
             }
         }
@@ -208,11 +208,11 @@ private fun LocationSection(state: CreateReportUiState, actions: CreateReportAct
             }
             LocationState.Unavailable -> {
                 Text(stringResource(R.string.location_unavailable))
-                OutlinedButton(onClick = actions.onRetryLocation) { Text(stringResource(R.string.action_retry_location)) }
+                SecondaryButton(onClick = actions.onRetryLocation) { Text(stringResource(R.string.action_retry_location)) }
             }
             LocationState.PermissionDenied -> {
                 Text(stringResource(R.string.location_permission_denied))
-                OutlinedButton(onClick = actions.onAllowLocation) { Text(stringResource(R.string.action_allow_location)) }
+                SecondaryButton(onClick = actions.onAllowLocation) { Text(stringResource(R.string.action_allow_location)) }
             }
         }
         state.fieldErrors[CreateField.LOCATION]?.let { ErrorText(it.message()) }

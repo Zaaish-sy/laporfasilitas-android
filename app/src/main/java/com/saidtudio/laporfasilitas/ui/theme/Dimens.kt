@@ -17,6 +17,8 @@ object Dimens {
     val ProgressSize = 20.dp
     val ProgressStroke = 2.dp
     val CardBorderWidth = 1.dp
+    val ButtonHeight = 48.dp
+    val ButtonBorderWidth = 1.dp
     val BadgePaddingHorizontal = 10.dp
     val BadgePaddingVertical = 4.dp
 

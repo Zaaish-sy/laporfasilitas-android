@@ -8,7 +8,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -21,6 +20,7 @@ import com.saidtudio.laporfasilitas.R
 import com.saidtudio.laporfasilitas.data.model.Report
 import com.saidtudio.laporfasilitas.ui.common.CenteredContent
 import com.saidtudio.laporfasilitas.ui.common.ScreenHeader
+import com.saidtudio.laporfasilitas.ui.common.SecondaryButton
 import com.saidtudio.laporfasilitas.ui.common.StatusBadge
 import com.saidtudio.laporfasilitas.ui.common.asMessage
 import com.saidtudio.laporfasilitas.ui.theme.Dimens
@@ -63,7 +63,7 @@ fun MyReportsScreen(
             state.isLoading -> CenteredContent { CircularProgressIndicator() }
             error != null -> CenteredContent {
                 Text(text = error.asMessage(), color = MaterialTheme.colorScheme.error)
-                OutlinedButton(onClick = onRefresh) { Text(stringResource(R.string.action_retry)) }
+                SecondaryButton(onClick = onRefresh) { Text(stringResource(R.string.action_retry)) }
             }
             state.reports.isEmpty() -> CenteredContent { Text(stringResource(R.string.my_reports_empty)) }
             else -> LazyColumn(

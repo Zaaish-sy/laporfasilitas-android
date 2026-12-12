@@ -15,7 +15,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -30,6 +29,7 @@ import com.saidtudio.laporfasilitas.data.location.LocationConfig
 import com.saidtudio.laporfasilitas.data.model.Report
 import com.saidtudio.laporfasilitas.ui.common.CenteredContent
 import com.saidtudio.laporfasilitas.ui.common.ScreenHeader
+import com.saidtudio.laporfasilitas.ui.common.SecondaryButton
 import com.saidtudio.laporfasilitas.ui.common.StatusBadge
 import com.saidtudio.laporfasilitas.ui.common.asMessage
 import com.saidtudio.laporfasilitas.ui.common.rememberLocationAccess
@@ -88,10 +88,10 @@ fun ReportListScreen(
                     .padding(horizontal = Dimens.ScreenPadding),
                 horizontalArrangement = Arrangement.spacedBy(Dimens.FieldSpacing),
             ) {
-                OutlinedButton(onClick = onOpenMyReports, modifier = Modifier.weight(1f)) {
+                SecondaryButton(onClick = onOpenMyReports, modifier = Modifier.weight(1f)) {
                     Text(stringResource(R.string.my_reports_title))
                 }
-                OutlinedButton(onClick = onOpenMap, modifier = Modifier.weight(1f)) {
+                SecondaryButton(onClick = onOpenMap, modifier = Modifier.weight(1f)) {
                     Text(stringResource(R.string.map_title))
                 }
             }
@@ -99,13 +99,15 @@ fun ReportListScreen(
                 state.isLoading -> CenteredContent { CircularProgressIndicator() }
                 error != null -> CenteredContent {
                     Text(text = error.asMessage(), color = MaterialTheme.colorScheme.error)
-                    OutlinedButton(onClick = onRefresh) { Text(stringResource(R.string.action_retry)) }
+                    SecondaryButton(onClick = onRefresh) { Text(stringResource(R.string.action_retry)) }
                 }
                 else -> ReportList(state = state, onAllowLocation = onAllowLocation, onOpenReport = onOpenReport)
             }
         }
         ExtendedFloatingActionButton(
             onClick = onCreateReport,
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(Dimens.ScreenPadding),
