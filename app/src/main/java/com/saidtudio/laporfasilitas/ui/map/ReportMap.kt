@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -66,6 +67,9 @@ fun ReportMap(
         MapView(context)
     }
 
+    // Latitude, longitude and zoom where the user left the map. Saved with the screen, so the view
+    // comes back to the same place after a tab switch or a rotation, which both rebuild the MapView.
+    var savedCamera by rememberSaveable { mutableStateOf<DoubleArray?>(null) }
     var map by remember { mutableStateOf<MapLibreMap?>(null) }
     var sources by remember { mutableStateOf<MapSources?>(null) }
     val latestReports by rememberUpdatedState(reports)
@@ -105,10 +109,17 @@ fun ReportMap(
     DisposableEffect(mapView) {
         mapView.getMapAsync { readyMap ->
             map = readyMap
+            val saved = savedCamera
             readyMap.cameraPosition = CameraPosition.Builder()
-                .target(LatLng(MapConfig.INITIAL_LATITUDE, MapConfig.INITIAL_LONGITUDE))
-                .zoom(MapConfig.INITIAL_ZOOM)
+                .target(
+                    if (saved != null) LatLng(saved[0], saved[1]) else LatLng(MapConfig.INITIAL_LATITUDE, MapConfig.INITIAL_LONGITUDE),
+                )
+                .zoom(saved?.get(2) ?: MapConfig.INITIAL_ZOOM)
                 .build()
+            readyMap.addOnCameraIdleListener {
+                val camera = readyMap.cameraPosition
+                camera.target?.let { target -> savedCamera = doubleArrayOf(target.latitude, target.longitude, camera.zoom) }
+            }
             readyMap.setStyle(MapConfig.STYLE_URL) { style ->
                 sources = installLayers(style, latestPalette)
             }
