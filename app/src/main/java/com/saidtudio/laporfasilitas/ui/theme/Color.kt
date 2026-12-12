@@ -27,3 +27,14 @@ val BrandSurfaceContainerHighest = Color(0xFFDCE4E1)
 val BrandErrorContainer = Color(0xFFFBE4E2)
 val BrandOnErrorContainer = Color(0xFF8A2A26)
 val BrandAccentContainer = Color(0xFFFCEFD2)
+
+// Status badge tones. The planning names the colors (section 6.2) but gives no hex values. Each
+// pair is a light container with a dark text color, at least 5:1 apart (checked in a unit test).
+val StatusAmberContainer = Color(0xFFFFF1CC)
+val StatusAmberContent = Color(0xFF6B4500)
+val StatusOrangeContainer = Color(0xFFFFE4D0)
+val StatusOrangeContent = Color(0xFF8A3B00)
+val StatusGreenContainer = Color(0xFFDDF1E7)
+val StatusGreenContent = Color(0xFF1B6444)
+val StatusBlueContainer = Color(0xFFDCEAF8)
+val StatusBlueContent = Color(0xFF1D4E89)

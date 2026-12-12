@@ -22,6 +22,6 @@ fun ReportThumbnail(report: Report, modifier: Modifier = Modifier) {
         contentScale = ContentScale.Crop,
         modifier = modifier
             .size(Dimens.CardThumbnail)
-            .clip(MaterialTheme.shapes.small),
+            .clip(MaterialTheme.shapes.medium),
     )
 }

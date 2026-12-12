@@ -30,6 +30,7 @@ import com.saidtudio.laporfasilitas.data.location.LocationConfig
 import com.saidtudio.laporfasilitas.data.model.Report
 import com.saidtudio.laporfasilitas.ui.common.CenteredContent
 import com.saidtudio.laporfasilitas.ui.common.ScreenHeader
+import com.saidtudio.laporfasilitas.ui.common.StatusBadge
 import com.saidtudio.laporfasilitas.ui.common.asMessage
 import com.saidtudio.laporfasilitas.ui.common.rememberLocationAccess
 import com.saidtudio.laporfasilitas.ui.theme.Dimens
@@ -144,7 +145,7 @@ private fun ReportList(state: ReportListUiState, onAllowLocation: () -> Unit, on
             item { Text(text = stringResource(R.string.reports_empty)) }
         } else {
             items(items = state.reports, key = { it.id }) { report ->
-                ReportCard(report = report, onClick = { onOpenReport(report.id) })
+                PublicReportCard(report = report, onClick = { onOpenReport(report.id) })
             }
         }
     }
@@ -192,32 +193,23 @@ private fun FallbackReason.message(): String = when (this) {
 }
 
 @Composable
-private fun ReportCard(report: Report, onClick: () -> Unit) {
+private fun PublicReportCard(report: Report, onClick: () -> Unit) {
     val distance = report.distanceM
-    Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+    ReportCard(report = report, onClick = onClick) {
         Row(
-            modifier = Modifier.padding(Dimens.CardPadding),
             horizontalArrangement = Arrangement.spacedBy(Dimens.FieldSpacing),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            ReportThumbnail(report)
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(Dimens.TextSpacing),
-            ) {
-                Text(text = report.title, style = MaterialTheme.typography.titleMedium)
-                report.category?.let { category ->
-                    Text(
-                        text = category.name,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(Dimens.FieldSpacing)) {
-                    Text(text = resolutionStatusLabel(report.resolutionStatus), style = MaterialTheme.typography.labelLarge)
-                    if (distance != null) {
-                        Text(text = formatDistance(distance), style = MaterialTheme.typography.labelLarge)
-                    }
-                }
+            StatusBadge(
+                text = resolutionStatusLabel(report.resolutionStatus),
+                tone = resolutionTone(report.resolutionStatus),
+            )
+            if (distance != null) {
+                Text(
+                    text = formatDistance(distance),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }

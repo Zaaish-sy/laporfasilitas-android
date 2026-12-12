@@ -3,13 +3,9 @@ package com.saidtudio.laporfasilitas.ui.report
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -25,6 +21,7 @@ import com.saidtudio.laporfasilitas.R
 import com.saidtudio.laporfasilitas.data.model.Report
 import com.saidtudio.laporfasilitas.ui.common.CenteredContent
 import com.saidtudio.laporfasilitas.ui.common.ScreenHeader
+import com.saidtudio.laporfasilitas.ui.common.StatusBadge
 import com.saidtudio.laporfasilitas.ui.common.asMessage
 import com.saidtudio.laporfasilitas.ui.theme.Dimens
 
@@ -84,37 +81,18 @@ fun MyReportsScreen(
 @Composable
 private fun MyReportCard(report: Report, onClick: () -> Unit) {
     val stage = reportStage(report.moderationStatus, report.publicationStatus)
-    Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.padding(Dimens.CardPadding),
-            horizontalArrangement = Arrangement.spacedBy(Dimens.FieldSpacing),
-        ) {
-            ReportThumbnail(report)
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(Dimens.TextSpacing),
-            ) {
-                Text(text = report.title, style = MaterialTheme.typography.titleMedium)
-                report.category?.let { category ->
-                    Text(
-                        text = category.name,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Text(text = stageLabel(stage, report.resolutionStatus), style = MaterialTheme.typography.labelLarge)
-                if (stage == ReportStage.NEEDS_REVISION) {
-                    Text(
-                        text = stringResource(R.string.stage_needs_revision_hint),
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
-                Text(
-                    text = stringResource(R.string.my_reports_submitted_on, isoDate(report.createdAt)),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+    ReportCard(report = report, onClick = onClick) {
+        StatusBadge(text = stageLabel(stage, report.resolutionStatus), tone = stage.tone())
+        if (stage == ReportStage.NEEDS_REVISION) {
+            Text(
+                text = stringResource(R.string.stage_needs_revision_hint),
+                style = MaterialTheme.typography.bodySmall,
+            )
         }
+        Text(
+            text = stringResource(R.string.my_reports_submitted_on, isoDate(report.createdAt)),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
