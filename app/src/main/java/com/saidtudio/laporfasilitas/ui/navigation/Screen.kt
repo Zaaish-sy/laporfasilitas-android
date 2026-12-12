@@ -17,16 +17,19 @@ sealed interface AuthScreen : NavKey {
 @Serializable
 sealed interface MainScreen : NavKey {
     @Serializable
-    data object ReportList : MainScreen
+    data object ReportList : TabScreen
 
     @Serializable
     data object CreateReport : MainScreen
 
     @Serializable
-    data object MyReports : MainScreen
+    data object MyReports : TabScreen
 
     @Serializable
-    data object ReportMap : MainScreen
+    data object ReportMap : TabScreen
+
+    @Serializable
+    data object Profile : TabScreen
 
     @Serializable
     data class ReportDetail(val reportId: String) : MainScreen
@@ -34,3 +37,7 @@ sealed interface MainScreen : NavKey {
     @Serializable
     data class ResubmitReport(val reportId: String) : MainScreen
 }
+
+/** The four screens the bottom navigation switches between. Every other screen is opened from one of them. */
+@Serializable
+sealed interface TabScreen : MainScreen

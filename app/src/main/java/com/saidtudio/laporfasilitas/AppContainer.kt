@@ -13,10 +13,12 @@ import com.saidtudio.laporfasilitas.data.location.LocationSource
 import com.saidtudio.laporfasilitas.data.repository.AuthRepository
 import com.saidtudio.laporfasilitas.data.repository.MediaRepository
 import com.saidtudio.laporfasilitas.data.repository.MyReportsSource
+import com.saidtudio.laporfasilitas.data.repository.ProfileSource
 import com.saidtudio.laporfasilitas.data.repository.ReportDetailSource
 import com.saidtudio.laporfasilitas.data.repository.ReportFeed
 import com.saidtudio.laporfasilitas.data.repository.ReportRepository
 import com.saidtudio.laporfasilitas.data.repository.RepositoryMyReportsSource
+import com.saidtudio.laporfasilitas.data.repository.RepositoryProfileSource
 import com.saidtudio.laporfasilitas.data.repository.RepositoryReportDetailSource
 import com.saidtudio.laporfasilitas.data.repository.RepositoryReportFeed
 import com.saidtudio.laporfasilitas.data.repository.RepositoryResubmitSource
@@ -82,6 +84,8 @@ class AppContainer(context: Context, isDebug: Boolean) {
     val reportFeed: ReportFeed by lazy { RepositoryReportFeed(reportRepository) }
 
     val myReportsSource: MyReportsSource by lazy { RepositoryMyReportsSource(reportRepository) }
+
+    val profileSource: ProfileSource by lazy { RepositoryProfileSource(authRepository) }
 
     val reportDetailSource: ReportDetailSource by lazy { RepositoryReportDetailSource(reportRepository) }
 

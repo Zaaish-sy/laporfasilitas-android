@@ -29,7 +29,6 @@ import com.saidtudio.laporfasilitas.ui.theme.Dimens
 fun MyReportsRoute(
     viewModel: MyReportsViewModel,
     onOpenReport: (String) -> Unit,
-    onClose: () -> Unit,
     modifier: Modifier = Modifier,
     refreshKey: Int = 0,
 ) {
@@ -40,7 +39,6 @@ fun MyReportsRoute(
         state = state,
         onRefresh = viewModel::load,
         onOpenReport = onOpenReport,
-        onClose = onClose,
         modifier = modifier,
     )
 }
@@ -50,14 +48,12 @@ fun MyReportsScreen(
     state: MyReportsUiState,
     onRefresh: () -> Unit,
     onOpenReport: (String) -> Unit,
-    onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val error = state.error
     Column(modifier = modifier.fillMaxSize()) {
         ScreenHeader(title = stringResource(R.string.my_reports_title)) {
             TextButton(onClick = onRefresh, enabled = !state.isLoading) { Text(stringResource(R.string.action_refresh)) }
-            TextButton(onClick = onClose) { Text(stringResource(R.string.action_close)) }
         }
         when {
             state.isLoading -> CenteredContent { CircularProgressIndicator() }

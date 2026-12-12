@@ -39,10 +39,7 @@ import com.saidtudio.laporfasilitas.ui.theme.Dimens
 fun ReportListRoute(
     viewModel: ReportListViewModel,
     onCreateReport: () -> Unit,
-    onOpenMyReports: () -> Unit,
-    onOpenMap: () -> Unit,
     onOpenReport: (String) -> Unit,
-    onLogout: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -58,10 +55,7 @@ fun ReportListRoute(
         onRefresh = { viewModel.load(locationGranted = locationAccess.isGranted) },
         onAllowLocation = locationAccess::request,
         onCreateReport = onCreateReport,
-        onOpenMyReports = onOpenMyReports,
-        onOpenMap = onOpenMap,
         onOpenReport = onOpenReport,
-        onLogout = onLogout,
         modifier = modifier,
     )
 }
@@ -72,29 +66,13 @@ fun ReportListScreen(
     onRefresh: () -> Unit,
     onAllowLocation: () -> Unit,
     onCreateReport: () -> Unit,
-    onOpenMyReports: () -> Unit,
-    onOpenMap: () -> Unit,
     onOpenReport: (String) -> Unit,
-    onLogout: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val error = state.error
     Box(modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.fillMaxSize()) {
-            Header(isLoading = state.isLoading, onRefresh = onRefresh, onLogout = onLogout)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = Dimens.ScreenPadding),
-                horizontalArrangement = Arrangement.spacedBy(Dimens.FieldSpacing),
-            ) {
-                SecondaryButton(onClick = onOpenMyReports, modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.my_reports_title))
-                }
-                SecondaryButton(onClick = onOpenMap, modifier = Modifier.weight(1f)) {
-                    Text(stringResource(R.string.map_title))
-                }
-            }
+            Header(isLoading = state.isLoading, onRefresh = onRefresh)
             when {
                 state.isLoading -> CenteredContent { CircularProgressIndicator() }
                 error != null -> CenteredContent {
@@ -118,10 +96,9 @@ fun ReportListScreen(
 }
 
 @Composable
-private fun Header(isLoading: Boolean, onRefresh: () -> Unit, onLogout: () -> Unit) {
+private fun Header(isLoading: Boolean, onRefresh: () -> Unit) {
     ScreenHeader(title = stringResource(R.string.reports_title)) {
         TextButton(onClick = onRefresh, enabled = !isLoading) { Text(stringResource(R.string.action_refresh)) }
-        TextButton(onClick = onLogout) { Text(stringResource(R.string.action_logout)) }
     }
 }
 

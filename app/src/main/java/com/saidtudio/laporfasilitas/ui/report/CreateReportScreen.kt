@@ -51,9 +51,11 @@ class CreateReportActions(
 fun CreateReportRoute(
     viewModel: CreateReportViewModel,
     onClose: () -> Unit,
+    onSubmitted: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(state.isSubmitted) { if (state.isSubmitted) onSubmitted() }
     val locationAccess = rememberLocationAccess { granted -> viewModel.resolveLocation(granted) }
 
     LaunchedEffect(Unit) {
